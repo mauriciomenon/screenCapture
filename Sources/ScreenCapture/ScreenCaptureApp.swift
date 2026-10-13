@@ -72,6 +72,13 @@ private struct CaptureMenu: View {
         if controller.isBusy { Button("Cancelar") { controller.cancel() } }
         Divider()
         Menu("Ajustes") { settings }.disabled(controller.isBusy)
+        Divider()
+        Button("Sobre o ScreenCapture") {
+            NSApp.orderFrontStandardAboutPanel(options: [
+                .credits: NSAttributedString(string: "Autor: Mauricio Menon")
+            ])
+            NSApp.activate(ignoringOtherApps: true)
+        }
         Button("Sair") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
     }
 

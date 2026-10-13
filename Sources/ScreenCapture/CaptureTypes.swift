@@ -9,7 +9,7 @@ enum CaptureMode: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .region: "Retangulo"
+        case .region: "Área da tela"
         case .window: "Janela"
         case .display: "Tela inteira"
         }
