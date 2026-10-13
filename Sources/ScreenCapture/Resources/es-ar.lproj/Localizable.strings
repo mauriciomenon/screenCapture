@@ -5,6 +5,12 @@
 "menu.about" = "Acerca de ScreenCapture";
 "menu.quit" = "Salir";
 "settings.appLanguage" = "Idioma de la app";
+"settings.menuBarIcon" = "\U00cdcono de la barra de men\U00fas";
+"icon.standard" = "Original (predeterminado)";
+"icon.camera" = "C\U00e1mara";
+"icon.cameraFilled" = "C\U00e1mara s\U00f3lida";
+"icon.aperture" = "Obturador";
+"icon.lens" = "Lente";
 "settings.systemLanguageNote" = "Controles de macOS: volv\U00e9 a abrir la app.";
 "settings.timer" = "Temporizador";
 "settings.noDelay" = "Sin demora";

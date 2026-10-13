@@ -5,6 +5,12 @@
 "menu.about" = "About ScreenCapture";
 "menu.quit" = "Quit";
 "settings.appLanguage" = "App language";
+"settings.menuBarIcon" = "Menu Bar Icon";
+"icon.standard" = "Original (Default)";
+"icon.camera" = "Camera";
+"icon.cameraFilled" = "Solid Camera";
+"icon.aperture" = "Shutter";
+"icon.lens" = "Lens";
 "settings.systemLanguageNote" = "macOS controls: reopen to apply.";
 "settings.timer" = "Timer";
 "settings.noDelay" = "No delay";

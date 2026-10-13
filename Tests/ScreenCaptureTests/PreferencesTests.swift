@@ -60,6 +60,7 @@ struct PreferencesTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.format == .png)
+        #expect(preferences.menuBarIcon == .standard)
         #expect(preferences.copyImages && preferences.saveImages)
         #expect(preferences.copyText && preferences.saveText)
         #expect(preferences.languages == OCRLanguage.allCases)
@@ -95,11 +96,32 @@ struct PreferencesTests {
         defaults.set(27, forKey: "delay")
         defaults.set("gif", forKey: "format")
         defaults.set("fr-FR", forKey: "appLanguage")
+        defaults.set("removed-icon", forKey: "menuBarIcon")
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.delay == 0)
         #expect(preferences.format == .png)
         #expect(preferences.appLanguage == .portuguese)
+        #expect(preferences.menuBarIcon == .standard)
         #expect(defaults.stringArray(forKey: "AppleLanguages") == ["pt-BR"])
+    }
+
+    @Test(arguments: MenuBarIcon.allCases)
+    func menuBarIconPersistsWithoutChangingCapturePreferences(_ icon: MenuBarIcon) throws {
+        let suite = "ScreenCaptureTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = Preferences(defaults: defaults)
+        preferences.delay = 5
+        preferences.format = .jpg
+        preferences.menuBarIcon = icon
+
+        let restored = Preferences(defaults: defaults)
+        #expect(restored.menuBarIcon == icon)
+        #expect(restored.delay == 5)
+        #expect(restored.format == .jpg)
+        #expect(restored.shortcuts == preferences.shortcuts)
+        preferences.menuBarIcon = .standard
+        #expect(Preferences(defaults: defaults).menuBarIcon == .standard)
     }
 
     @Test(arguments: AppLanguage.allCases)

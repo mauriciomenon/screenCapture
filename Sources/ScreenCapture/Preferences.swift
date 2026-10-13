@@ -16,6 +16,9 @@ final class Preferences {
     }
     var delay: Int = 0 { didSet { defaults.set(delay, forKey: "delay") } }
     var format: CaptureFormat = .png { didSet { defaults.set(format.rawValue, forKey: "format") } }
+    var menuBarIcon: MenuBarIcon = .standard {
+        didSet { defaults.set(menuBarIcon.rawValue, forKey: "menuBarIcon") }
+    }
     var copyImages = true { didSet { defaults.set(copyImages, forKey: "copyImages") } }
     var saveImages = true { didSet { defaults.set(saveImages, forKey: "saveImages") } }
     var copyText = true { didSet { defaults.set(copyText, forKey: "copyText") } }
@@ -35,6 +38,7 @@ final class Preferences {
         let storedDelay = defaults.integer(forKey: "delay")
         delay = Self.delays.contains(storedDelay) ? storedDelay : 0
         format = CaptureFormat(rawValue: defaults.string(forKey: "format") ?? "") ?? .png
+        menuBarIcon = MenuBarIcon(rawValue: defaults.string(forKey: "menuBarIcon") ?? "") ?? .standard
         copyImages = defaults.bool(forKey: "copyImages")
         saveImages = defaults.bool(forKey: "saveImages")
         copyText = defaults.bool(forKey: "copyText")

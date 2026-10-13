@@ -6,7 +6,8 @@ struct ScreenCaptureApp: App {
 
     var body: some Scene {
         MenuBarExtra("ScreenCapture", systemImage: delegate.controller.isVideoCapture ? "record.circle"
-                     : delegate.controller.isBusy ? "hourglass" : "camera.viewfinder") {
+                     : delegate.controller.isBusy ? "hourglass"
+                     : delegate.controller.preferences.menuBarIcon.symbolName) {
             CaptureMenu(controller: delegate.controller, preferences: delegate.controller.preferences,
                         shortcuts: delegate.shortcuts, start: delegate.start,
                         editShortcuts: delegate.editShortcuts, startVideo: delegate.startVideo)
@@ -137,6 +138,12 @@ private struct CaptureMenu: View {
     private var settings: some View {
         Button(language.text("settings.shortcuts"), action: editShortcuts)
         Divider()
+        Picker(language.text("settings.menuBarIcon"), selection: $preferences.menuBarIcon) {
+            ForEach(MenuBarIcon.allCases) { icon in
+                Label(icon.title(in: language), systemImage: icon.symbolName).tag(icon)
+            }
+        }
+        .pickerStyle(.menu)
         Menu(language.text("settings.appLanguage")) {
             Picker(language.text("settings.appLanguage"), selection: Binding(
                 get: { preferences.appLanguage }, set: { controller.setAppLanguage($0) }

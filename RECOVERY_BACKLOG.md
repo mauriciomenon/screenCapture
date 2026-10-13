@@ -1,6 +1,6 @@
 # Validacoes pendentes
 
-Estado de 2026-10-13: versao 0.51, instalada em `/Applications/ScreenCapture.app`. Tag `v0.51` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.51) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.51). Os testes anteriores de captura foram preservados e estao identificados abaixo.
+Estado de 2026-10-13: versao 0.52, instalada em `/Applications/ScreenCapture.app`. Tag `v0.52` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.52) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.52). Os testes anteriores de captura foram preservados e estao identificados abaixo.
 
 - [x] Validar captura real de tela inteira e janela, com clipboard de imagem.
 - [x] Validar OCR real de tela inteira: TXT de 2997 bytes, clipboard identico, linhas de ate 100 caracteres, sem tres quebras consecutivas e PNG original preservado.
@@ -18,6 +18,10 @@ Estado de 2026-10-13: versao 0.51, instalada em `/Applications/ScreenCapture.app
 - [x] Verificar cancelamento antes da selecao, cancelamento do temporizador e finalizacao por interrupcao, sem descartar o MOV.
 - [x] Conferir o editor de nove acoes, persistencia de atalho personalizado de texto e restauracao dos padroes pela interface.
 - [x] Renovar a permissao da copia final 0.51 pela interface do macOS e gravar/parar pelo menu: MOV de 30,24 s, 4096x2648 e 69167740 bytes em Downloads, sem audio.
+- [x] Validar os cinco simbolos de menubar pelo AppKit e persistencia de cada escolha em preferencias isoladas, incluindo restauracao do Original e preservacao dos ajustes de captura.
+- [x] Conferir visualmente o submenu dos icones, troca imediata para Obturador, persistencia apos reabrir e indicadores de atividade na compilacao 0.52 anterior ao catalogo final. Imagem de 4112x2658 e MOV de 14,78 s, 4096x2648, sem audio.
+- [ ] Conferir os icones finais na barra em aparencia escura; os cinco simbolos foram carregados pelo AppKit no sistema atual.
+- [ ] Confirmar a permissao de captura na instalacao final 0.52. A assinatura ad-hoc mudou com os dois simbolos finais; nenhuma captura foi repetida depois dessa instalacao.
 - [ ] Validar fisicamente os atalhos personalizados de imagem, texto e video com outro app ativo, incluindo repetir video para parar.
 - [ ] Conferir captura de janela em movimento e video longo; exercitar os tres modos com varios monitores.
 - [ ] Homologar video de area/tela inteira em macOS 14/15 e janela no macOS 26.
@@ -39,6 +43,8 @@ Estado de 2026-10-13: versao 0.51, instalada em `/Applications/ScreenCapture.app
 Rodada 0.50: 36 testes em oito suites, pacote universal arm64/x86_64, SwiftLint estrito, plist e assinatura aprovados. A rodada de idiomas tambem incluiu ShellCheck. Historico anterior: 31 testes em sete suites, assinatura local e verificadores de segredos aprovados; Semgrep analisou 19 arquivos sem achados, com analise sintatica parcial de quatro testes por `#expect`.
 
 Rodada 0.51: 59 testes em 11 suites aprovados, incluindo migracao dos seis atalhos existentes e despacho de video apos combinacoes vazias. Semgrep analisou os 16 Sources sem achados ou erros e Gitleaks nao encontrou segredos nos Sources.
+
+Rodada 0.52: 61 testes em 12 suites aprovados. A personalizacao do icone acrescenta somente modelos incluidos e uma preferencia persistente; os pontos funcionais identificados na auditoria da 0.51 continuam pendentes. Semgrep analisou 17 Sources sem achados, com analise parcial da sintaxe preexistente `#unavailable` em CaptureController. Os testes visuais e as capturas reais desta rodada antecedem a substituicao de dois simbolos do catalogo; a validacao final desses simbolos usa o AppKit.
 
 Auditoria posterior da 0.51: reproduzidos o bloqueio de Cancelar por conflito de atalho, a perda da escolha de monitor ao reabrir e a variacao de paragrafos com a proporcao da imagem. O ensaio de texto usou os mesmos limites em pixels em imagens de 500x1000 e 2000x1000; apenas a proporcao alterou as quebras. Nenhuma correcao desses pontos foi incorporada ao pacote publicado. A auditoria nao alterou preferencias reais nem a copia instalada.
 

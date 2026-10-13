@@ -1,5 +1,13 @@
 # Historico de alteracoes
 
+## 0.52 - 2026-10-13
+
+- Ajustes > Icone da barra de menus oferece Original, Camera, Camera solida, Obturador e Lente, com previa de cada modelo.
+- A escolha e aplicada imediatamente, persiste ao reabrir e pode voltar ao Original (padrao).
+- Os simbolos sao nativos do macOS. Os indicadores de captura e gravacao continuam prioritarios, e os textos estao disponiveis nos tres idiomas.
+
+Validacao automatizada: 61 testes em 12 suites, incluindo persistencia dos cinco modelos, recuperacao do padrao para valor desconhecido e carregamento dos simbolos pelo AppKit. Pendencias anteriores continuam em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md).
+
 ## 0.51 - 2026-10-13
 
 - Ajustes > Atalhos permite personalizar nove acoes de imagem, texto e video. Os padroes anteriores foram preservados, com Salvar, Cancelar e Restaurar padroes.

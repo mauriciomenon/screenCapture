@@ -2,7 +2,7 @@
 
 App somente na barra de menus do macOS para capturar imagens, reconhecer texto localmente, gravar video, copiar e salvar.
 
-Versao 0.51. Tag `v0.51`; downloads com ZIP universal e SHA256 no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.51) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.51).
+Versao 0.52. Tag `v0.52`; downloads com ZIP universal e SHA256 no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.52) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.52).
 
 A numeracao publica usa duas partes, como 0.50, 0.51 e 0.52. O Sobre exibe somente essa versao, sem numero de compilacao entre parenteses.
 
@@ -18,6 +18,7 @@ A numeracao publica usa duas partes, como 0.50, 0.51 e 0.52. O Sobre exibe somen
 - Gravar video abre somente tres subitens: Area da tela, Janela e Tela inteira. O MOV e salvo na pasta escolhida, sem audio.
 - Temporizador, idiomas, pasta, formato e saidas ficam em Ajustes.
 - Idioma do app em portugues do Brasil, ingles dos Estados Unidos ou espanhol da Argentina, independente do OCR.
+- Icone da barra de menus com cinco modelos incluidos e previa: Original, Camera, Camera solida, Obturador e Lente. A escolha fica salva.
 - Sobre o ScreenCapture abre o painel nativo do macOS, com icone, versao, autoria de Mauricio Menon e links clicaveis para os repositorios privados no GitHub e GitLab.
 
 Usa SwiftUI, AppKit, Foundation, CoreGraphics, ImageIO, Vision, AVFoundation e o comando nativo `/usr/sbin/screencapture`. Nao possui dependencias externas.
@@ -55,6 +56,8 @@ Escolha os idiomas em Ajustes > Idiomas do texto. Pelo menos um permanece ativo.
 
 Em Ajustes > Idioma do app, a escolha entre pt-BR, en-US e es-AR e salva e aplicada imediatamente aos menus, mensagens e creditos do Sobre. Portugues do Brasil e o padrao. Alguns controles nativos do macOS passam a usar o idioma escolhido na proxima abertura do app. Essa escolha nao altera os idiomas do OCR: pt-BR, es-ES e en-US.
 
+Em Ajustes > Icone da barra de menus, cada modelo mostra uma previa. A troca e imediata e persiste ao reabrir o app. Original (padrao) restaura o desenho anterior. Os modelos usam simbolos nativos, adaptados pelo macOS ao contraste da barra; durante captura ou gravacao, os indicadores de atividade continuam prioritarios. O icone do aplicativo no Finder e no Sobre permanece o mesmo.
+
 ## Video
 
 Abra Gravar video e escolha Area da tela, Janela ou Tela inteira. Para area e janela, selecione o conteudo pelo seletor nativo do macOS. Um atalho de video configurado inicia a captura com o menu fechado; repetir qualquer atalho de video durante a operacao para e salva a gravacao. Durante a operacao, Parar e salvar video ocupa o mesmo lugar no menu; aguarde a mensagem de video salvo antes de abrir o MOV. Sair do app tambem aguarda a finalizacao.
@@ -69,9 +72,13 @@ O destino segue a pasta escolhida no app, Downloads por padrao. Video usa MOV se
 swift test
 ```
 
-Na rodada 0.51, passaram 59 testes em 11 suites. Os testes cobrem persistencia e restauracao dos seis atalhos, conflitos Carbon sem registros parciais, cancelamento da espera, finalizacao do video por interrupcao, concorrencia e preservacao de arquivos invalidos para recuperacao.
+Na rodada 0.52, passaram 61 testes em 12 suites. A escolha dos cinco icones foi validada com preferencias isoladas, incluindo restauracao do padrao e preservacao das opcoes de captura. Cada simbolo foi carregado pelo AppKit com dimensoes validas. Os testes anteriores cobrem persistencia e restauracao dos atalhos, conflitos Carbon sem registros parciais, cancelamento da espera, finalizacao do video por interrupcao, concorrencia e preservacao de arquivos invalidos para recuperacao.
 
-O pacote universal arm64/x86_64, SwiftLint estrito, ShellCheck, plutil e assinatura local passaram. Semgrep analisou 16 Sources sem achados ou erros, e Gitleaks nao encontrou segredos. O editor de nove acoes foi conferido visualmente; personalizacao de texto, persistencia apos reiniciar e restauracao dos padroes foram exercitadas. A copia instalada gravou e finalizou pelo menu um MOV de 30,24 s, 4096x2648 e 69167740 bytes em Downloads, sem audio.
+O pacote universal arm64/x86_64, SwiftLint estrito, ShellCheck, plutil e assinatura local passaram. Semgrep analisou 17 Sources sem achados, com analise parcial da sintaxe preexistente `#unavailable` em CaptureController; isso limita a cobertura desse arquivo. Gitleaks nao encontrou segredos no diff publicado.
+
+Na 0.52, o submenu, a troca para Obturador, a persistencia apos reabrir e os indicadores de imagem/video foram exercitados na compilacao anterior ao catalogo final. Essa copia produziu PNG de 4112x2658 e MOV de 14,78 s, 4096x2648, sem audio. Os cinco simbolos finais foram verificados diretamente pelo AppKit. Aparencia escura e execucao em macOS 14 e Mac Intel continuam pendentes.
+
+Na 0.51, o editor de nove acoes foi conferido visualmente; personalizacao de texto, persistencia apos reiniciar e restauracao dos padroes foram exercitadas. A copia instalada gravou e finalizou pelo menu um MOV de 30,24 s, 4096x2648 e 69167740 bytes em Downloads, sem audio.
 
 Os tres modos de video foram exercitados com o comando nativo no macOS 27. Area produziu MOV de 2116x1508 com 2 s, janela produziu 2232x2802 com aproximadamente 2,03 s e tela inteira produziu 4096x2648 com aproximadamente 2,86 s. Os arquivos foram salvos no destino solicitado e nao possuem faixa de audio. As capturas e evidencias ficam locais, fora do Git.
 
