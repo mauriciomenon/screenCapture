@@ -7,12 +7,18 @@ struct ScreenCaptureApp: App {
     var body: some Scene {
         MenuBarExtra("ScreenCapture", systemImage: delegate.controller.isVideoCapture ? "record.circle"
                      : delegate.controller.isBusy ? "hourglass"
-                     : delegate.controller.preferences.menuBarIcon.symbolName) {
+                     : delegate.controller.preferences.menuBarIcon.symbolName,
+                     isInserted: .constant(usesLegacyMenu)) {
             CaptureMenu(controller: delegate.controller, preferences: delegate.controller.preferences,
                         shortcuts: delegate.shortcuts, start: delegate.start,
                         editShortcuts: delegate.editShortcuts, startVideo: delegate.startVideo)
         }
         .menuBarExtraStyle(.menu)
+    }
+
+    private var usesLegacyMenu: Bool {
+        if #available(macOS 14.4, *) { return false }
+        return true
     }
 }
 
@@ -20,8 +26,20 @@ struct ScreenCaptureApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let controller = CaptureController()
     let shortcuts = GlobalShortcuts()
+    private var statusBar: StatusBarController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if #available(macOS 14.4, *) {
+            let menu = NSHostingMenu(rootView: CaptureMenu(
+                controller: controller, preferences: controller.preferences, shortcuts: shortcuts,
+                start: { [weak self] in self?.start($0, action: $1) },
+                editShortcuts: { [weak self] in self?.editShortcuts() },
+                startVideo: { [weak self] in self?.startVideo($0) }
+            ))
+            statusBar = StatusBarController(controller: controller, menu: menu) { [weak self] in
+                self?.start($0, action: $1)
+            }
+        }
         if controller.preferences.directory == nil { controller.chooseDirectory() }
         shortcuts.register(controller.preferences.shortcuts) { [weak self] mode, action in
             Task { @MainActor [weak self] in
@@ -32,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        statusBar?.shutdown()
         shortcuts.unregister()
     }
 
@@ -71,6 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        statusBar?.cancelPendingClick()
         guard controller.isBusy else { return .terminateNow }
         Task {
             await controller.cancelAndWait()
@@ -144,6 +164,19 @@ private struct CaptureMenu: View {
             }
         }
         .pickerStyle(.menu)
+        Menu(language.text("settings.clickAction")) {
+            if #available(macOS 14.4, *) {
+                Picker(language.text("settings.clickAction"), selection: $preferences.menuBarAction) {
+                    ForEach(MenuBarAction.allCases) { action in Text(action.title(in: language)).tag(action) }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                Divider()
+                Text(language.text("clickAction.hint"))
+            } else {
+                Text(language.text("clickAction.requirement"))
+            }
+        }
         Menu(language.text("settings.appLanguage")) {
             Picker(language.text("settings.appLanguage"), selection: Binding(
                 get: { preferences.appLanguage }, set: { controller.setAppLanguage($0) }

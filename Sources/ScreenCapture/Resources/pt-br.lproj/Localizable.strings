@@ -6,6 +6,11 @@
 "menu.quit" = "Sair";
 "settings.appLanguage" = "Idioma do app";
 "settings.menuBarIcon" = "\U00cdcone da barra de menus";
+"settings.clickAction" = "A\U00e7\U00e3o do clique";
+"clickAction.disabled" = "Desativado (abrir menu)";
+"clickAction.hint" = "Duplo clique ou bot\U00e3o direito: abrir menu.";
+"clickAction.openMenu" = "Abrir menu";
+"clickAction.requirement" = "Requer macOS 14.4 ou mais recente.";
 "icon.standard" = "Original (padr\U00e3o)";
 "icon.camera" = "C\U00e2mera";
 "icon.cameraFilled" = "C\U00e2mera s\U00f3lida";

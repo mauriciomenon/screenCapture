@@ -6,6 +6,11 @@
 "menu.quit" = "Salir";
 "settings.appLanguage" = "Idioma de la app";
 "settings.menuBarIcon" = "\U00cdcono de la barra de men\U00fas";
+"settings.clickAction" = "Acci\U00f3n del clic";
+"clickAction.disabled" = "Desactivado (abrir men\U00fa)";
+"clickAction.hint" = "Doble clic o bot\U00f3n derecho: abrir men\U00fa.";
+"clickAction.openMenu" = "Abrir men\U00fa";
+"clickAction.requirement" = "Requiere macOS 14.4 o posterior.";
 "icon.standard" = "Original (predeterminado)";
 "icon.camera" = "C\U00e1mara";
 "icon.cameraFilled" = "C\U00e1mara s\U00f3lida";

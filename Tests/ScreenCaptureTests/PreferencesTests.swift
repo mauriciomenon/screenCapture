@@ -61,6 +61,8 @@ struct PreferencesTests {
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.format == .png)
         #expect(preferences.menuBarIcon == .standard)
+        #expect(preferences.menuBarAction == .disabled)
+        #expect(preferences.menuBarAction.capture == nil)
         #expect(preferences.copyImages && preferences.saveImages)
         #expect(preferences.copyText && preferences.saveText)
         #expect(preferences.languages == OCRLanguage.allCases)
@@ -97,11 +99,13 @@ struct PreferencesTests {
         defaults.set("gif", forKey: "format")
         defaults.set("fr-FR", forKey: "appLanguage")
         defaults.set("removed-icon", forKey: "menuBarIcon")
+        defaults.set("removed-action", forKey: "menuBarAction")
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.delay == 0)
         #expect(preferences.format == .png)
         #expect(preferences.appLanguage == .portuguese)
         #expect(preferences.menuBarIcon == .standard)
+        #expect(preferences.menuBarAction == .disabled)
         #expect(defaults.stringArray(forKey: "AppleLanguages") == ["pt-BR"])
     }
 
@@ -122,6 +126,55 @@ struct PreferencesTests {
         #expect(restored.shortcuts == preferences.shortcuts)
         preferences.menuBarIcon = .standard
         #expect(Preferences(defaults: defaults).menuBarIcon == .standard)
+    }
+
+    @Test(arguments: MenuBarAction.allCases)
+    func menuBarActionPersistsWithoutChangingOtherPreferences(_ action: MenuBarAction) throws {
+        let suite = "ScreenCaptureTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = Preferences(defaults: defaults)
+        preferences.delay = 3
+        preferences.format = .jpg
+        preferences.menuBarIcon = .lens
+        preferences.appLanguage = .spanish
+        preferences.copyImages = false
+        preferences.saveImages = false
+        preferences.copyText = false
+        preferences.saveText = false
+        preferences.setLanguage(.english, selected: false)
+        preferences.directory = URL(fileURLWithPath: "/tmp/ScreenCapture-click-test")
+        var shortcuts = CaptureShortcut.defaults
+        shortcuts[0].modifiers = 256
+        try preferences.setShortcuts(shortcuts)
+
+        preferences.menuBarAction = action
+        let restored = Preferences(defaults: defaults)
+        #expect(defaults.string(forKey: "menuBarAction") == action.rawValue)
+        #expect(restored.menuBarAction == action)
+        #expect(restored.delay == 3)
+        #expect(restored.format == .jpg)
+        #expect(restored.menuBarIcon == .lens)
+        #expect(restored.appLanguage == .spanish)
+        #expect(!restored.copyImages && !restored.saveImages)
+        #expect(!restored.copyText && !restored.saveText)
+        #expect(restored.languages == [.portuguese, .spanish])
+        #expect(restored.directory == preferences.directory)
+        #expect(restored.shortcuts == shortcuts)
+    }
+
+    @Test(arguments: [
+        (MenuBarAction.imageRegion, CaptureMode.region, CaptureAction.image),
+        (.imageWindow, .window, .image),
+        (.imageDisplay, .display, .image),
+        (.textRegion, .region, .text),
+        (.textWindow, .window, .text),
+        (.textDisplay, .display, .text)
+    ])
+    func menuBarActionsMapToCapture(_ action: MenuBarAction, mode: CaptureMode, captureAction: CaptureAction) throws {
+        let capture = try #require(action.capture)
+        #expect(capture.mode == mode)
+        #expect(capture.action == captureAction)
     }
 
     @Test(arguments: AppLanguage.allCases)

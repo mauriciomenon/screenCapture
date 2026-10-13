@@ -2,7 +2,7 @@
 
 App somente na barra de menus do macOS para capturar imagens, reconhecer texto localmente, gravar video, copiar e salvar.
 
-Versao 0.52. Tag `v0.52`; downloads com ZIP universal e SHA256 no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.52) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.52).
+Versao 0.53. Tag `v0.53`; downloads com ZIP universal e SHA256 no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.53) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.53).
 
 A numeracao publica usa duas partes, como 0.50, 0.51 e 0.52. O Sobre exibe somente essa versao, sem numero de compilacao entre parenteses.
 
@@ -19,6 +19,7 @@ A numeracao publica usa duas partes, como 0.50, 0.51 e 0.52. O Sobre exibe somen
 - Temporizador, idiomas, pasta, formato e saidas ficam em Ajustes.
 - Idioma do app em portugues do Brasil, ingles dos Estados Unidos ou espanhol da Argentina, independente do OCR.
 - Icone da barra de menus com cinco modelos incluidos e previa: Original, Camera, Camera solida, Obturador e Lente. A escolha fica salva.
+- Acao opcional para clique simples: imagem ou texto de area, janela ou tela inteira. Desativada por padrao; duplo clique e botao direito abrem o menu.
 - Sobre o ScreenCapture abre o painel nativo do macOS, com icone, versao, autoria de Mauricio Menon e links clicaveis para os repositorios privados no GitHub e GitLab.
 
 Usa SwiftUI, AppKit, Foundation, CoreGraphics, ImageIO, Vision, AVFoundation e o comando nativo `/usr/sbin/screencapture`. Nao possui dependencias externas.
@@ -58,6 +59,10 @@ Em Ajustes > Idioma do app, a escolha entre pt-BR, en-US e es-AR e salva e aplic
 
 Em Ajustes > Icone da barra de menus, cada modelo mostra uma previa. A troca e imediata e persiste ao reabrir o app. Original (padrao) restaura o desenho anterior. Os modelos usam simbolos nativos, adaptados pelo macOS ao contraste da barra; durante captura ou gravacao, os indicadores de atividade continuam prioritarios. O icone do aplicativo no Finder e no Sobre permanece o mesmo.
 
+Em Ajustes > Acao do clique, escolha uma das seis combinacoes de imagem/texto e area/janela/tela inteira. Desativado (abrir menu) e o padrao. Quando ativado, o clique simples aguarda o intervalo de duplo clique configurado no macOS e entao executa a acao, usando os mesmos ajustes de temporizador, destino, formato e OCR. Um segundo clique, botao direito ou Control-clique cancela essa espera e abre o menu. Teclado e a acao de acessibilidade Abrir menu tambem preservam o acesso aos ajustes. Durante uma operacao, o clique abre o menu para permitir cancelar ou parar o video.
+
+A personalizacao do clique requer macOS 14.4 ou mais recente. O menu SwiftUI existente e hospedado pelo [NSHostingMenu nativo](https://developer.apple.com/documentation/swiftui/nshostingmenu); no macOS 14.0 a 14.3, o menu anterior continua funcionando e a nova opcao informa o requisito. A escolha fica salva ao reabrir.
+
 ## Video
 
 Abra Gravar video e escolha Area da tela, Janela ou Tela inteira. Para area e janela, selecione o conteudo pelo seletor nativo do macOS. Um atalho de video configurado inicia a captura com o menu fechado; repetir qualquer atalho de video durante a operacao para e salva a gravacao. Durante a operacao, Parar e salvar video ocupa o mesmo lugar no menu; aguarde a mensagem de video salvo antes de abrir o MOV. Sair do app tambem aguarda a finalizacao.
@@ -72,9 +77,9 @@ O destino segue a pasta escolhida no app, Downloads por padrao. Video usa MOV se
 swift test
 ```
 
-Na rodada 0.52, passaram 61 testes em 12 suites. A escolha dos cinco icones foi validada com preferencias isoladas, incluindo restauracao do padrao e preservacao das opcoes de captura. Cada simbolo foi carregado pelo AppKit com dimensoes validas. Os testes anteriores cobrem persistencia e restauracao dos atalhos, conflitos Carbon sem registros parciais, cancelamento da espera, finalizacao do video por interrupcao, concorrencia e preservacao de arquivos invalidos para recuperacao.
+Na rodada 0.53, passaram 74 testes em 13 suites. Os novos testes cobrem as sete preferencias, as seis acoes, cancelamento ja no segundo mouseDown, clique direito/Control-clique, abertura pelo teclado, estado ocupado, mudanca de preferencia durante a espera e encerramento da captura pendente. A suite anterior cobre os cinco icones, atalhos, OCR, cancelamento, concorrencia e finalizacao de video.
 
-O pacote universal arm64/x86_64, SwiftLint estrito, ShellCheck, plutil e assinatura local passaram. Semgrep analisou 17 Sources sem achados, com analise parcial da sintaxe preexistente `#unavailable` em CaptureController; isso limita a cobertura desse arquivo. Gitleaks nao encontrou segredos no diff publicado.
+Na 0.53, o pacote universal arm64/x86_64, SwiftLint estrito, ShellCheck, plutil e assinatura local passaram. A mesma copia foi instalada em `/Applications`. Semgrep analisou 20 Sources com 58 regras sem achados, com analise parcial da sintaxe preexistente `#unavailable` em CaptureController; isso limita a cobertura desse arquivo. Gitleaks nao encontrou segredos no diff. O menu foi conferido visualmente no macOS 27, e um teste isolado do NSStatusBarButton confirmou o encaminhamento de clique direito com as mesmas mascaras de eventos. A matriz de interacao e compatibilidade esta em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md).
 
 Na 0.52, o submenu, a troca para Obturador, a persistencia apos reabrir e os indicadores de imagem/video foram exercitados na compilacao anterior ao catalogo final. Essa copia produziu PNG de 4112x2658 e MOV de 14,78 s, 4096x2648, sem audio. Os cinco simbolos finais foram verificados diretamente pelo AppKit. Aparencia escura e execucao em macOS 14 e Mac Intel continuam pendentes.
 

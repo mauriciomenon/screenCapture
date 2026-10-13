@@ -1,6 +1,13 @@
 # Validacoes pendentes
 
-Estado de 2026-10-13: versao 0.52, instalada em `/Applications/ScreenCapture.app`. Tag `v0.52` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.52) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.52). Os testes anteriores de captura foram preservados e estao identificados abaixo.
+Estado de 2026-10-13: versao 0.53 instalada em `/Applications`. Tag `v0.53` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.53) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.53). Os testes anteriores de captura foram preservados e estao identificados abaixo.
+
+- [x] Validar por testes as sete escolhas do clique, persistencia, seis acoes e fallback para Desativado.
+- [x] Validar por testes que duplo clique, botao direito, Control-clique e ativacao sem mouse abrem menu sem capturar; cancelar ao encerrar ou ao mudar de preferencia e revalidar estado ocupado.
+- [x] Confirmar no macOS 27 que o NSStatusBarButton com menu nil e as quatro mascaras de eventos encaminha o clique direito ao target. Teste isolado com eventos locais ao processo, sem capturas ou entrada global; nao substitui o teste fisico no app.
+- [ ] Conferir no pacote 0.53 o menu desativado por padrao, escolha persistente e abertura por duplo clique/direito sem capturas acidentais.
+- [ ] Executar captura por clique simples na copia 0.53 instalada, com permissao de tela ativa.
+- [ ] Homologar o caminho anterior em macOS 14.0 a 14.3 e a integracao nativa em macOS 14.4; verificar navegacao por teclado e VoiceOver nessas versoes.
 
 - [x] Validar captura real de tela inteira e janela, com clipboard de imagem.
 - [x] Validar OCR real de tela inteira: TXT de 2997 bytes, clipboard identico, linhas de ate 100 caracteres, sem tres quebras consecutivas e PNG original preservado.
@@ -45,6 +52,8 @@ Rodada 0.50: 36 testes em oito suites, pacote universal arm64/x86_64, SwiftLint 
 Rodada 0.51: 59 testes em 11 suites aprovados, incluindo migracao dos seis atalhos existentes e despacho de video apos combinacoes vazias. Semgrep analisou os 16 Sources sem achados ou erros e Gitleaks nao encontrou segredos nos Sources.
 
 Rodada 0.52: 61 testes em 12 suites aprovados. A personalizacao do icone acrescenta somente modelos incluidos e uma preferencia persistente; os pontos funcionais identificados na auditoria da 0.51 continuam pendentes. Semgrep analisou 17 Sources sem achados, com analise parcial da sintaxe preexistente `#unavailable` em CaptureController. Os testes visuais e as capturas reais desta rodada antecedem a substituicao de dois simbolos do catalogo; a validacao final desses simbolos usa o AppKit.
+
+Rodada 0.53: 74 testes em 13 suites aprovados. Pacote universal arm64/x86_64, SwiftLint estrito, ShellCheck, plutil e assinatura local aprovados. Semgrep analisou 20 Sources com 58 regras sem achados, com analise parcial de `#unavailable` em CaptureController. O menu nativo foi conferido visualmente no macOS 27; a automacao de acessibilidade nao permite simular clique direito ou duplo no item da barra. Esse limite nao substitui a validacao fisica dos gestos.
 
 Auditoria posterior da 0.51: reproduzidos o bloqueio de Cancelar por conflito de atalho, a perda da escolha de monitor ao reabrir e a variacao de paragrafos com a proporcao da imagem. O ensaio de texto usou os mesmos limites em pixels em imagens de 500x1000 e 2000x1000; apenas a proporcao alterou as quebras. Nenhuma correcao desses pontos foi incorporada ao pacote publicado. A auditoria nao alterou preferencias reais nem a copia instalada.
 

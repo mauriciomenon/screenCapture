@@ -1,5 +1,15 @@
 # Historico de alteracoes
 
+## 0.53 - 2026-10-13
+
+- Ajustes > Acao do clique permite escolher imagem ou texto de area, janela ou tela inteira; a opcao inicia desativada e fica salva.
+- Clique simples executa a escolha depois do intervalo de duplo clique do macOS. Duplo clique, botao direito e Control-clique abrem o menu sem disparar captura.
+- Durante uma operacao, o clique abre o menu com os controles de cancelamento ou parada. Teclado e acessibilidade mantem acesso ao menu.
+- A integracao usa NSStatusItem e NSHostingMenu no macOS 14.4+, reaproveitando o menu existente. No macOS 14.0 a 14.3, o comportamento anterior permanece.
+- Temporizador, destino, formato, OCR, atalhos e indicadores de atividade usam os fluxos existentes.
+
+Validacao automatizada: 74 testes em 13 suites, incluindo persistencia, seis mapeamentos de captura, cancelamento do primeiro clique, eventos sem mouse e revalidacao antes de capturar. Matriz de validacao em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md).
+
 ## 0.52 - 2026-10-13
 
 - Ajustes > Icone da barra de menus oferece Original, Camera, Camera solida, Obturador e Lente, com previa de cada modelo.

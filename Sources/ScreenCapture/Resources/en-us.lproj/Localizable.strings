@@ -6,6 +6,11 @@
 "menu.quit" = "Quit";
 "settings.appLanguage" = "App language";
 "settings.menuBarIcon" = "Menu Bar Icon";
+"settings.clickAction" = "Click Action";
+"clickAction.disabled" = "Disabled (Open Menu)";
+"clickAction.hint" = "Double-click or right-click to open the menu.";
+"clickAction.openMenu" = "Open Menu";
+"clickAction.requirement" = "Requires macOS 14.4 or later.";
 "icon.standard" = "Original (Default)";
 "icon.camera" = "Camera";
 "icon.cameraFilled" = "Solid Camera";
