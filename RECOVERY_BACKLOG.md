@@ -26,6 +26,11 @@ Estado de 2026-10-13: versao 0.51, instalada em `/Applications/ScreenCapture.app
 - [ ] Medir Escape e Control no seletor nativo. O fluxo sem arquivo gera alerta; confirmar cada gesto, clipboard e arquivos antes de ajustar o tratamento.
 - [ ] Validar os tres atalhos fisicos de texto com Shift, menu fechado e outro aplicativo ativo; O teste Carbon automatizado ja verifica conflito com uma combinacao ocupada, restaura os registros anteriores e libera registros parciais.
 - [ ] Corrigir a comparacao entre eixos normalizados em TextLayout: a separacao de paragrafos muda com a proporcao da imagem, conforme reproducao confirmada na revisao. Acrescentar regressao para proporcoes diferentes.
+- [ ] Corrigir o fechamento do editor de atalhos quando outro processo ocupa uma combinacao durante a edicao: Cancelar e fechar retornam sem encerrar o modal quando resume falha com -9878. Reproduzido com registro Carbon concorrente e preferencias isoladas. Descartar o rascunho deve continuar possivel, preservando as escolhas salvas e informando o conflito.
+- [ ] Decidir a persistencia do monitor selecionado. displayID=42 volta a nil ao reconstruir Preferences com a mesma suite; o comportamento antigo e exigido pelo teste atual, enquanto os demais ajustes persistem. Qualquer mudanca deve manter a verificacao de monitor desconectado.
+- [ ] Validar a recuperacao do editor de atalhos ao trocar de aplicativo. NSPanel inicia com hidesOnDeactivate=true, enquanto os atalhos ficam suspensos durante runModal. A configuracao foi confirmada por probe; o desaparecimento e o retorno pelo menu ainda precisam de reproducao visual conclusiva.
+- [ ] Remover a dependencia do layout ativo no teste recordsPhysicalKeyWithoutShiftedPunctuation: ele exige a tecla "1", mas recording consulta o layout atual. A execucao passou no layout desta maquina; outros layouts nao foram exercitados.
+- [ ] Garantir limpeza do .stderr de video se sua criacao funcionar e a abertura de FileHandle falhar. O defer atual so e instalado depois dessa abertura; achado por leitura de codigo, sem reproducao da falha de IO.
 - [ ] Validar escolha de monitor e captura com varios monitores, incluindo escalas e disposicoes diferentes.
 - [ ] Executar o app em Mac Intel; a compilacao x86_64 isoladamente nao valida o comportamento em execucao.
 - [ ] Executar o app no macOS 14, versao minima declarada.
@@ -35,10 +40,12 @@ Rodada 0.50: 36 testes em oito suites, pacote universal arm64/x86_64, SwiftLint 
 
 Rodada 0.51: 59 testes em 11 suites aprovados, incluindo migracao dos seis atalhos existentes e despacho de video apos combinacoes vazias. Semgrep analisou os 16 Sources sem achados ou erros e Gitleaks nao encontrou segredos nos Sources.
 
+Auditoria posterior da 0.51: reproduzidos o bloqueio de Cancelar por conflito de atalho, a perda da escolha de monitor ao reabrir e a variacao de paragrafos com a proporcao da imagem. O ensaio de texto usou os mesmos limites em pixels em imagens de 500x1000 e 2000x1000; apenas a proporcao alterou as quebras. Nenhuma correcao desses pontos foi incorporada ao pacote publicado. A auditoria nao alterou preferencias reais nem a copia instalada.
+
 No diagnostico de atalhos, a entrada segura estava desativada, nao havia conflitos com atalhos simbolicos do macOS e seis registros haviam passado antes do ajuste exclusivo. O commit `1013937` passou a usar `GetEventDispatcherTarget` no manipulador e no registro, com `kEventHotKeyExclusive` e logs 6/6. O callback agenda uma Task no MainActor antes de abrir o modal, sem capturar EventRef. O usuario confirmou a captura de tela inteira por atalho fisico. Os registros de execucao confirmaram id3/tela as 09:35:09, id2/janela as 09:35:28 e id1/area as 09:35:33; surgiram os PNGs `09-35-09-18F662BD` (3790041 bytes), `09-35-30-1EDAFF7D` (4157326 bytes) e `09-35-37-3FC90D7E` (951982 bytes), todos com prefixo `Captura-2026-10-13_` em Downloads.
 
 Historico de permissao: a autorizacao do pacote anterior foi renovada pela interface do macOS, removendo somente a entrada antiga de ScreenCapture e adicionando o pacote autorizado. A recompilacao ad-hoc exigiu nova autorizacao; a copia final de Applications foi adicionada e reaberta pela mesma interface. Nao houve edicao direta da base de permissoes.
 
 Assinatura Developer ID e notarizacao para distribuicao ficam fora da entrega local.
 
-Proxima atividade: concluir a validacao fisica de atalhos personalizados e a matriz de sistemas e monitores.
+Proxima atividade: corrigir o fechamento do editor e as unidades usadas na formatacao de texto em slices separados, com regressao focada; depois concluir a validacao fisica de atalhos personalizados e a matriz de sistemas e monitores. A persistencia do monitor requer decisao explicita por alterar um comportamento antigo testado.
