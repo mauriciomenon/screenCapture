@@ -1,0 +1,17 @@
+.build/
+build/
+*.app/
+.DS_Store
+.env
+.env.*
+.envrc
+.python-version
+.swiftpm/
+.vscode/
+.codex/
+.claude/
+.opencode/
+.zed/
+.superpowers/
+*.timestamp-backup
+
