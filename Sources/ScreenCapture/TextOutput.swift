@@ -22,8 +22,8 @@ nonisolated enum TextOutput {
 
         var errorDescription: String? {
             switch self {
-            case .emptyText: "Nenhum texto encontrado para salvar."
-            case let .writeFailed(detail): "Nao foi possivel salvar o texto. \(detail)"
+            case .emptyText: AppLanguage.current.text("error.textEmpty")
+            case let .writeFailed(detail): AppLanguage.current.text("error.textWrite", detail)
             }
         }
     }

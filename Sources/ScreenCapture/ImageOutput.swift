@@ -76,9 +76,9 @@ nonisolated enum ImageOutput {
 
         var errorDescription: String? {
             switch self {
-            case .invalidImage: "A captura nao contem uma imagem PNG valida."
-            case .encodingFailed: "Nao foi possivel converter a captura para JPG."
-            case let .writeFailed(detail): "Nao foi possivel salvar a captura. \(detail)"
+            case .invalidImage: AppLanguage.current.text("error.imageInvalid")
+            case .encodingFailed: AppLanguage.current.text("error.imageEncoding")
+            case let .writeFailed(detail): AppLanguage.current.text("error.imageWrite", detail)
             }
         }
     }

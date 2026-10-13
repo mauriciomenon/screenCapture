@@ -35,8 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if mode == .display, let identifier = controller.preferences.displayID {
             guard let index = NSScreen.screens.firstIndex(where: { $0.captureDisplayID == identifier }) else {
                 let alert = NSAlert()
-                alert.messageText = "Monitor indisponivel"
-                alert.informativeText = "O monitor escolhido foi desconectado. Escolha outro em Ajustes > Monitor."
+                alert.messageText = controller.preferences.appLanguage.text("error.monitorUnavailable")
+                alert.informativeText = controller.preferences.appLanguage.text("error.monitorDisconnected")
                 NSApp.activate(ignoringOtherApps: true)
                 alert.runModal()
                 return
@@ -61,28 +61,26 @@ private struct CaptureMenu: View {
     @Bindable var preferences: Preferences
     let shortcuts: GlobalShortcuts
     let start: (CaptureMode, CaptureAction) -> Void
+    private var language: AppLanguage { preferences.appLanguage }
 
     var body: some View {
         Text(controller.status)
-        if let error = shortcuts.error { Text(error) }
+        if let status = shortcuts.errorStatus { Text(language.text("error.shortcut", status)) }
         Divider()
-        Section("Imagem") { captureOptions(action: .image) }.disabled(controller.isBusy)
+        Section(language.text("menu.image")) { captureOptions(action: .image) }.disabled(controller.isBusy)
         Divider()
-        Section("Texto") { captureOptions(action: .text) }.disabled(controller.isBusy)
-        if controller.isBusy { Button("Cancelar") { controller.cancel() } }
+        Section(language.text("menu.text")) { captureOptions(action: .text) }.disabled(controller.isBusy)
+        if controller.isBusy { Button(language.text("menu.cancel")) { controller.cancel() } }
         Divider()
-        Menu("Ajustes") { settings }.disabled(controller.isBusy)
+        Menu(language.text("menu.settings")) { settings }.disabled(controller.isBusy)
         Divider()
-        Button("Sobre o ScreenCapture") {
-            NSApp.orderFrontStandardAboutPanel(nil)
-            NSApp.activate(ignoringOtherApps: true)
-        }
-        Button("Sair") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
+        Button(language.text("menu.about")) { controller.showAbout() }
+        Button(language.text("menu.quit")) { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
     }
 
     private func captureOptions(action: CaptureAction) -> some View {
         ForEach(GlobalShortcuts.bindings) { binding in
-            Button(binding.mode.title) { start(binding.mode, action) }
+            Button(binding.mode.title(in: language)) { start(binding.mode, action) }
                 .keyboardShortcut(KeyEquivalent(binding.key), modifiers: action == .text
                                   ? [.control, .option, .command, .shift] : [.control, .option, .command])
         }
@@ -90,42 +88,55 @@ private struct CaptureMenu: View {
 
     @ViewBuilder
     private var settings: some View {
-        Picker("Temporizador", selection: $preferences.delay) {
+        Menu(language.text("settings.appLanguage")) {
+            Picker(language.text("settings.appLanguage"), selection: Binding(
+                get: { preferences.appLanguage }, set: { controller.setAppLanguage($0) }
+            )) {
+                ForEach(AppLanguage.allCases) { language in Text(language.title).tag(language) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            Divider()
+            Text(language.text("settings.systemLanguageNote"))
+        }
+        Picker(language.text("settings.timer"), selection: $preferences.delay) {
             ForEach(Preferences.delays, id: \.self) { delay in
-                Text(delay == 0 ? "Sem atraso" : "\(delay) segundos").tag(delay)
+                Text(delay == 0 ? language.text("settings.noDelay") : language.text("settings.delaySeconds", delay))
+                    .tag(delay)
             }
         }
         .pickerStyle(.menu)
-        Picker("Formato", selection: $preferences.format) {
+        Picker(language.text("settings.format"), selection: $preferences.format) {
             ForEach(CaptureFormat.allCases) { format in Text(format.rawValue.uppercased()).tag(format) }
         }
         .pickerStyle(.menu)
-        Menu("Idiomas do texto") {
-            ForEach(OCRLanguage.allCases, id: \.self) { language in
-                Toggle(language.title, isOn: Binding(
-                    get: { preferences.languages.contains(language) },
-                    set: { preferences.setLanguage(language, selected: $0) }
+        Menu(language.text("settings.textLanguages")) {
+            ForEach(OCRLanguage.allCases, id: \.self) { ocrLanguage in
+                Toggle(ocrLanguage.title(in: language), isOn: Binding(
+                    get: { preferences.languages.contains(ocrLanguage) },
+                    set: { preferences.setLanguage(ocrLanguage, selected: $0) }
                 ))
-                .disabled(preferences.languages == [language])
+                .disabled(preferences.languages == [ocrLanguage])
             }
         }
-        Menu("Destino") {
-            Button("Escolher pasta...") { controller.chooseDirectory() }
-            Button("Abrir pasta de capturas") { controller.openDirectory() }.disabled(preferences.directory == nil)
+        Menu(language.text("settings.destination")) {
+            Button(language.text("settings.chooseFolder")) { controller.chooseDirectory() }
+            Button(language.text("settings.openFolder")) { controller.openDirectory() }
+                .disabled(preferences.directory == nil)
         }
-        Menu("Saida") {
-            Section("Imagem") {
-                Toggle("Copiar imagem", isOn: $preferences.copyImages)
-                Toggle("Salvar imagem", isOn: $preferences.saveImages)
+        Menu(language.text("settings.output")) {
+            Section(language.text("menu.image")) {
+                Toggle(language.text("settings.copyImage"), isOn: $preferences.copyImages)
+                Toggle(language.text("settings.saveImage"), isOn: $preferences.saveImages)
             }
             Divider()
-            Section("Texto") {
-                Toggle("Copiar texto", isOn: $preferences.copyText)
-                Toggle("Salvar texto", isOn: $preferences.saveText)
+            Section(language.text("menu.text")) {
+                Toggle(language.text("settings.copyText"), isOn: $preferences.copyText)
+                Toggle(language.text("settings.saveText"), isOn: $preferences.saveText)
             }
         }
-        Picker("Monitor", selection: $preferences.displayID) {
-            Text("Principal").tag(nil as UInt32?)
+        Picker(language.text("settings.monitor"), selection: $preferences.displayID) {
+            Text(language.text("settings.mainMonitor")).tag(nil as UInt32?)
             ForEach(NSScreen.screens, id: \.self) { screen in
                 if let identifier = screen.captureDisplayID {
                     Text(screen.localizedName).tag(Optional(identifier))
@@ -134,7 +145,7 @@ private struct CaptureMenu: View {
         }
         .pickerStyle(.menu)
         Divider()
-        Button("Permissao de captura...") { controller.openPrivacySettings() }
+        Button(language.text("settings.capturePermission")) { controller.openPrivacySettings() }
     }
 }
 

@@ -40,8 +40,8 @@ nonisolated enum TextRecognition {
 
         var errorDescription: String? {
             switch self {
-            case .missingLanguages: "Selecione pelo menos um idioma para reconhecer o texto."
-            case let .failed(detail): "Nao foi possivel reconhecer o texto. \(detail)"
+            case .missingLanguages: AppLanguage.current.text("error.textLanguages")
+            case let .failed(detail): AppLanguage.current.text("error.textRecognition", detail)
             }
         }
     }

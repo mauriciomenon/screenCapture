@@ -5,11 +5,11 @@ nonisolated enum OCRLanguage: String, CaseIterable, Identifiable, Sendable {
 
     var id: Self { self }
 
-    var title: String {
+    func title(in language: AppLanguage) -> String {
         switch self {
-        case .portuguese: "Portugues"
-        case .spanish: "Espanhol"
-        case .english: "Ingles"
+        case .portuguese: language.text("language.portuguese")
+        case .spanish: language.text("language.spanish")
+        case .english: language.text("language.english")
         }
     }
 }

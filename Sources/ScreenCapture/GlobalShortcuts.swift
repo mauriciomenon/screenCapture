@@ -18,7 +18,7 @@ final class GlobalShortcuts {
         Binding(mode: .display, key: "3", keyCode: UInt32(kVK_ANSI_3))
     ]
     private static let signature: OSType = 0x53434150
-    private(set) var error: String?
+    private(set) var errorStatus: OSStatus?
     @ObservationIgnored private var handler: EventHandlerRef?
     @ObservationIgnored private var registrations: [EventHotKeyRef] = []
     @ObservationIgnored private var onCapture: ((CaptureMode, CaptureAction) -> Void)?
@@ -48,7 +48,8 @@ final class GlobalShortcuts {
                 if status == noErr, let reference {
                     registrations.append(reference)
                 } else {
-                    report("Registrar \(binding.mode.title), \(action == .image ? "imagem" : "texto")", status: status)
+                    report("Registrar \(binding.mode.rawValue), \(action == .image ? "imagem" : "texto")",
+                           status: status)
                 }
             }
         }
@@ -88,7 +89,7 @@ final class GlobalShortcuts {
     }
 
     private func report(_ operation: String, status: OSStatus) {
-        error = "Atalho indisponivel (\(status))."
+        errorStatus = status
         logger.error("\(operation, privacy: .public): \(status)")
     }
 }

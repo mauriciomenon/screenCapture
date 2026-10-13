@@ -7,6 +7,12 @@ final class Preferences {
     static let delays = [0, 3, 5, 10]
     @ObservationIgnored private let defaults: UserDefaults
 
+    var appLanguage: AppLanguage = .portuguese {
+        didSet {
+            defaults.set(appLanguage.rawValue, forKey: "appLanguage")
+            defaults.set([appLanguage.rawValue], forKey: "AppleLanguages")
+        }
+    }
     var delay: Int = 0 { didSet { defaults.set(delay, forKey: "delay") } }
     var format: CaptureFormat = .png { didSet { defaults.set(format.rawValue, forKey: "format") } }
     var copyImages = true { didSet { defaults.set(copyImages, forKey: "copyImages") } }
@@ -22,6 +28,8 @@ final class Preferences {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: ["copyImages": true, "saveImages": true, "copyText": true, "saveText": true])
+        appLanguage = AppLanguage(rawValue: defaults.string(forKey: "appLanguage") ?? "") ?? .portuguese
+        defaults.set([appLanguage.rawValue], forKey: "AppleLanguages")
         let storedDelay = defaults.integer(forKey: "delay")
         delay = Self.delays.contains(storedDelay) ? storedDelay : 0
         format = CaptureFormat(rawValue: defaults.string(forKey: "format") ?? "") ?? .png

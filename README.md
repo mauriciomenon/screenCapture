@@ -11,6 +11,7 @@ App somente na barra de menus do macOS para capturar imagens, reconhecer texto l
 - Texto em paragrafos e listas, com espacos limpos e linhas de ate 100 caracteres.
 - Texto salvo em TXT e copiado por padrao. O PNG original fica preservado na mesma pasta, com o mesmo nome base, inclusive quando o OCR e cancelado ou nao encontra texto.
 - Seis acoes diretas no menu; temporizador, idiomas, pasta, formato e saidas ficam em Ajustes.
+- Idioma do app em portugues do Brasil, ingles dos Estados Unidos ou espanhol da Argentina, independente do OCR.
 - Sobre o ScreenCapture abre o painel nativo do macOS, com icone, versao, autoria de Mauricio Menon e links clicaveis para os repositorios privados no GitHub e GitLab.
 
 Usa SwiftUI, AppKit, Foundation, CoreGraphics, ImageIO, Vision e o comando nativo `/usr/sbin/screencapture`. Nao possui dependencias externas.
@@ -39,6 +40,8 @@ O menu nativo aceita setas e Enter. Os atalhos globais usam Control + Option + C
 | 3 | Tela inteira | Texto da tela inteira |
 
 Escolha os idiomas em Ajustes > Idiomas do texto. Pelo menos um permanece ativo. Copiar e salvar texto podem ser alterados em Ajustes > Saida; a captura original do OCR permanece preservada em PNG para permitir nova leitura.
+
+Em Ajustes > Idioma do app, a escolha entre pt-BR, en-US e es-AR e salva e aplicada imediatamente aos menus, mensagens e creditos do Sobre. Portugues do Brasil e o padrao. Alguns controles nativos do macOS passam a usar o idioma escolhido na proxima abertura do app.
 
 ## Validacao
 

@@ -7,16 +7,37 @@ import OSLog
 final class CaptureController {
     let preferences = Preferences()
     private(set) var isBusy = false
-    private(set) var status = "Pronto"
+    private(set) var status = AppLanguage.current.text("status.ready")
     @ObservationIgnored private let service = CaptureService()
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let logger = Logger(subsystem: "com.mauriciomenon.ScreenCapture", category: "app")
+    private var language: AppLanguage { preferences.appLanguage }
+
+    func setAppLanguage(_ language: AppLanguage) {
+        preferences.appLanguage = language
+        status = language.text("status.ready")
+    }
+
+    func showAbout() {
+        do {
+            guard let url = language.bundle.url(forResource: "Credits", withExtension: "rtf") else {
+                throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: "Credits.rtf"])
+            }
+            let credits = try NSAttributedString(
+                url: url, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil
+            )
+            NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+            NSApp.activate(ignoringOtherApps: true)
+        } catch {
+            report(error.localizedDescription)
+        }
+    }
 
     func chooseDirectory() {
         let panel = NSOpenPanel()
-        panel.title = "Pasta para salvar capturas"
-        panel.message = "Downloads e a sugestao inicial. Escolha onde salvar suas capturas."
-        panel.prompt = "Usar esta pasta"
+        panel.title = language.text("folder.title")
+        panel.message = language.text("folder.message")
+        panel.prompt = language.text("folder.confirm")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
@@ -26,29 +47,29 @@ final class CaptureController {
         if panel.runModal() == .OK, let directory = panel.url {
             preferences.directory = directory
             preferences.saveImages = true
-            status = "Destino: \(directory.lastPathComponent)"
+            status = language.text("status.destination", directory.lastPathComponent)
         } else if preferences.directory == nil {
             preferences.saveImages = false
             preferences.copyImages = true
-            status = "Sem pasta escolhida. Capturas serao apenas copiadas."
+            status = language.text("status.noFolder")
         }
     }
 
     func start(_ mode: CaptureMode, action: CaptureAction, display: Int = 1) {
         guard !isBusy else { return }
         guard action == .image || preferences.copyText || preferences.saveText else {
-            report("Ative copiar texto ou salvar texto nos ajustes.")
+            report(language.text("error.enableTextOutput"))
             return
         }
         if preferences.directory == nil, action == .text || preferences.saveImages {
             chooseDirectory()
         }
         if action == .text, preferences.directory == nil {
-            report("Escolha uma pasta para preservar a captura original e o texto.")
+            report(language.text("error.chooseFolder"))
             return
         }
         guard action == .text || preferences.copyImages || preferences.saveImages else {
-            report("Ative copiar imagem ou salvar automaticamente.")
+            report(language.text("error.enableImageOutput"))
             return
         }
         guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
@@ -74,7 +95,7 @@ final class CaptureController {
                 do {
                     try FileManager.default.removeItem(at: temporary)
                 } catch {
-                    report("Falha ao remover captura temporaria: \(error.localizedDescription)")
+                    report(language.text("error.removeTemporary", error.localizedDescription))
                 }
             }
         }
@@ -83,7 +104,7 @@ final class CaptureController {
             created = true
             let source = temporary.appendingPathComponent("capture.png")
             let delay = preferences.delay
-            status = delay == 0 ? "Selecione o conteudo para capturar." : "Captura com atraso de \(delay) segundos."
+            status = delay == 0 ? language.text("status.selectContent") : language.text("status.delayed", delay)
             try await service.capture(mode: mode, display: display, delay: delay, to: source)
             try Task.checkCancellation()
             if action == .text {
@@ -93,7 +114,7 @@ final class CaptureController {
                                    directory: preferences.directory, format: preferences.format)
             }
         } catch is CancellationError {
-            status = "Captura cancelada."
+            status = language.text("status.cancelled")
         } catch {
             report(error.localizedDescription)
         }
@@ -101,11 +122,11 @@ final class CaptureController {
 
     private func recognizeText(_ source: URL, directory: URL) async throws {
         let original = try await ImageOutput.save(source: source, directory: directory, format: .png)
-        status = "Reconhecendo texto..."
+        status = language.text("status.recognizing")
         let text = try await TextRecognition.recognize(in: original, languages: preferences.languages)
         try Task.checkCancellation()
         guard !text.isEmpty else {
-            status = "Sem texto. Captura preservada."
+            status = language.text("status.noText")
             return
         }
         var completed: [String] = []
@@ -113,7 +134,7 @@ final class CaptureController {
         if preferences.saveText {
             do {
                 _ = try await TextOutput.save(text, alongside: original)
-                completed.append("Texto salvo.")
+                completed.append(language.text("status.textSaved"))
             } catch is CancellationError {
                 throw CancellationError()
             } catch { failures.append(error.localizedDescription) }
@@ -121,12 +142,12 @@ final class CaptureController {
         try Task.checkCancellation()
         if preferences.copyText {
             do {
-                if try ClipboardOutput.copyText(text) { completed.append("Texto copiado.") }
-            } catch { failures.append("Falha ao copiar: \(error.localizedDescription)") }
+                if try ClipboardOutput.copyText(text) { completed.append(language.text("status.textCopied")) }
+            } catch { failures.append(language.text("error.copy", error.localizedDescription)) }
         }
-        status = completed.isEmpty ? "Captura preservada." : completed.joined(separator: " ")
+        status = completed.isEmpty ? language.text("status.imagePreserved") : completed.joined(separator: " ")
         if !failures.isEmpty {
-            report((completed + ["Captura original preservada."] + failures).joined(separator: "\n"))
+            report((completed + [language.text("status.originalPreserved")] + failures).joined(separator: "\n"))
         }
     }
 
@@ -137,23 +158,23 @@ final class CaptureController {
         if save, let directory {
             do {
                 _ = try await ImageOutput.save(source: source, directory: directory, format: format)
-                completed.append("Imagem salva.")
+                completed.append(language.text("status.imageSaved"))
             } catch is CancellationError {
-                completed.append("Captura cancelada.")
-            } catch { failures.append("Falha ao salvar: \(error.localizedDescription)") }
+                completed.append(language.text("status.cancelled"))
+            } catch { failures.append(language.text("error.save", error.localizedDescription)) }
         }
         if copy, !Task.isCancelled {
             do {
                 let data = try await Task.detached(priority: .userInitiated) { try Data(contentsOf: source) }.value
                 try Task.checkCancellation()
                 try ClipboardOutput.copyImage(data)
-                completed.append("Imagem copiada.")
+                completed.append(language.text("status.imageCopied"))
             } catch is CancellationError {
-                completed.append("Copia cancelada.")
-            } catch { failures.append("Falha ao copiar: \(error.localizedDescription)") }
+                completed.append(language.text("status.copyCancelled"))
+            } catch { failures.append(language.text("error.copy", error.localizedDescription)) }
         }
         if completed.isEmpty, failures.isEmpty {
-            completed.append(Task.isCancelled ? "Captura cancelada." : "Nenhuma saida foi selecionada.")
+            completed.append(language.text(Task.isCancelled ? "status.cancelled" : "status.noOutput"))
         }
         status = completed.joined(separator: " ")
         if !failures.isEmpty { report((completed + failures).joined(separator: "\n")) }
@@ -162,7 +183,7 @@ final class CaptureController {
     func cancel() {
         task?.cancel()
         service.cancel()
-        status = "Cancelando..."
+        status = language.text("status.cancelling")
     }
 
     func cancelAndWait() async {
@@ -173,26 +194,26 @@ final class CaptureController {
 
     func openDirectory() {
         if let directory = preferences.directory, !NSWorkspace.shared.open(directory) {
-            report("Nao foi possivel abrir a pasta de capturas.")
+            report(language.text("error.openFolder"))
         }
     }
 
     func openPrivacySettings() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"),
               NSWorkspace.shared.open(url) else {
-            report("Abra Ajustes do Sistema > Privacidade e Seguranca > Gravacao de Tela.")
+            report(language.text("error.openPrivacySettings"))
             return
         }
     }
 
     private func report(_ message: String, privacySettings: Bool = false) {
-        status = "Operacao nao concluida."
+        status = language.text("status.incomplete")
         logger.error("\(message, privacy: .public)")
         let alert = NSAlert()
         alert.messageText = "ScreenCapture"
         alert.informativeText = message
         alert.addButton(withTitle: "OK")
-        if privacySettings { alert.addButton(withTitle: "Abrir Ajustes") }
+        if privacySettings { alert.addButton(withTitle: language.text("action.openSettings")) }
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertSecondButtonReturn { openPrivacySettings() }
     }

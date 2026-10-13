@@ -24,6 +24,7 @@ fi
 mkdir -p "$app_dir/Contents/MacOS" "$app_dir/Contents/Resources"
 cp Resources/Info.plist "$app_dir/Contents/Info.plist"
 cp Resources/AppIcon.icns Resources/Credits.rtf "$app_dir/Contents/Resources/"
+cp -R "$binary_dir/ScreenCapture_ScreenCapture.bundle" "$app_dir/Contents/Resources/"
 if [[ ${#binaries[@]} -eq 1 ]]; then
     cp "${binaries[0]}" "$app_dir/Contents/MacOS/ScreenCapture"
 else

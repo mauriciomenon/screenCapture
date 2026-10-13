@@ -7,11 +7,11 @@ enum CaptureMode: String, CaseIterable, Identifiable, Sendable {
 
     var id: Self { self }
 
-    var title: String {
+    func title(in language: AppLanguage) -> String {
         switch self {
-        case .region: "Área da tela"
-        case .window: "Janela"
-        case .display: "Tela inteira"
+        case .region: language.text("mode.region")
+        case .window: language.text("mode.window")
+        case .display: language.text("mode.display")
         }
     }
 }
@@ -36,10 +36,10 @@ enum CaptureError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .busy: "Uma captura ja esta em andamento."
-        case .permission: "Autorize ScreenCapture em Ajustes do Sistema > Privacidade e Seguranca > Gravacao de Tela."
-        case let .failed(status, detail): "A captura falhou (\(status)). \(detail)"
-        case .missingImage: "A captura nao produziu uma imagem."
+        case .busy: AppLanguage.current.text("error.captureBusy")
+        case .permission: AppLanguage.current.text("error.capturePermission")
+        case let .failed(status, detail): AppLanguage.current.text("error.captureFailed", status, detail)
+        case .missingImage: AppLanguage.current.text("error.captureMissingImage")
         }
     }
 }
