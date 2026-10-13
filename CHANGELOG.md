@@ -10,7 +10,7 @@ Tag `v0.50` e downloads no [GitHub](https://github.com/mauriciomenon/screenCaptu
 
 Validacao: 36 testes em oito suites, SwiftLint estrito, empacotamento arm64/x86_64, plist e assinatura aprovados. Sobre 0.50 conferido visualmente na copia instalada.
 
-Permissao de captura renovada pela interface do macOS. Tela inteira gerou PNG de 4112x2658, com 5145885 bytes e clipboard identico. Pi e OMP concluiram tres pareceres com Gemini 3.8 Flash e Composer 2.5, sem defeito concreto. Hermes e Devin ficaram parciais, sem envio do pacote, por indisponibilidade de autenticacao na configuracao isolada.
+Permissao de captura renovada pela interface do macOS. Tela inteira gerou PNG de 4112x2658, com 5145885 bytes e clipboard identico.
 
 As pendencias de OCR, temporizadores e plataformas permanecem em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md). As versoes abaixo registram o formato usado antes desta mudanca.
 
@@ -35,6 +35,6 @@ Atalhos fisicos geraram tela inteira 4112x2658, janela 4106x2340 e area 2000x256
 
 Limites conhecidos: testes fisicos dos atalhos de texto com Shift e parte da matriz de captura continuam pendentes. O fluxo sem arquivo gera alerta e precisa ser confrontado com Escape/Control. A proporcao da imagem pode afetar a separacao de paragrafos no TextLayout. Multiplos monitores, Intel e macOS 14 nao foram homologados em execucao. Nova compilacao ad-hoc pode exigir outra autorizacao. Assinatura Developer ID e notarizacao nao integram a entrega local.
 
-O historico anterior de implementacao e validacao permanece no [plano](docs/superpowers/plans/2026-10-12-screen-capture.md). Pendencias detalhadas em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md).
+Pendencias detalhadas em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md).
 
 Proxima atividade: validar os atalhos fisicos de texto com Shift e a matriz restante no pacote final.

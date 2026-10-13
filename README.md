@@ -59,9 +59,7 @@ swift test
 
 Na rodada 0.50, passaram 36 testes em oito suites, empacotamento universal arm64/x86_64, SwiftLint estrito e plutil. A copia instalada em `/Applications/ScreenCapture.app` exibiu 0.50 no painel Sobre, com icone e links preservados. Na rodada de idiomas, ShellCheck, a troca real PT -> EN -> ES e a persistencia do ingles apos reiniciar foram verificados. Os tres catalogos contem as mesmas 74 chaves.
 
-Na copia 0.50, a permissao foi renovada pela interface do macOS. A captura de tela inteira gerou PNG de 4112x2658 e 5145885 bytes em Downloads, identico ao clipboard. ShellCheck e a assinatura do pacote tambem passaram. Evidencia visual do Sobre: `.build/evidence/release-0.50-about.png`.
-
-Revisao externa 0.50: Pi e OMP entregaram tres pareceres sem defeito concreto, usando Gemini 3.8 Flash e Composer 2.5. Hermes e Devin tiveram apenas descoberta local: a configuracao isolada deslocou a autenticacao e nao recebeu o pacote. Sao ferramentas, nao nomes de modelos; descoberta e falha nao contam como revisao concluida. Metadados e limites locais: `.build/evidence/external-audit-074a-version050/`.
+Na copia 0.50, a permissao foi renovada pela interface do macOS. A captura de tela inteira gerou PNG de 4112x2658 e 5145885 bytes em Downloads, identico ao clipboard. ShellCheck e a assinatura do pacote tambem passaram.
 
 Na verificacao atual, Semgrep aplicou 58 regras em 13 arquivos de Sources sem achados ou erros. Gitleaks verificou os dois novos commits sem detectar segredos.
 
