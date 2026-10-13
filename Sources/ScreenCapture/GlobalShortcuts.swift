@@ -27,7 +27,7 @@ final class GlobalShortcuts {
     func register(onCapture: @escaping (CaptureMode, CaptureAction) -> Void) {
         self.onCapture = onCapture
         var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        let result = InstallEventHandler(GetApplicationEventTarget(), { _, event, context in
+        let result = InstallEventHandler(GetEventDispatcherTarget(), { _, event, context in
             guard let event, let context else { return OSStatus(eventNotHandledErr) }
             return MainActor.assumeIsolated {
                 Unmanaged<GlobalShortcuts>.fromOpaque(context).takeUnretainedValue().handle(event)
@@ -44,7 +44,7 @@ final class GlobalShortcuts {
                 let identifier = EventHotKeyID(signature: Self.signature,
                                                id: UInt32(actionIndex * Self.bindings.count + index + 1))
                 let status = RegisterEventHotKey(binding.keyCode, modifiers, identifier,
-                                                 GetApplicationEventTarget(), 0, &reference)
+                                                 GetEventDispatcherTarget(), UInt32(kEventHotKeyExclusive), &reference)
                 if status == noErr, let reference {
                     registrations.append(reference)
                 } else {
@@ -53,6 +53,7 @@ final class GlobalShortcuts {
                 }
             }
         }
+        logger.info("Atalhos registrados: \(self.registrations.count)")
     }
 
     func unregister() {
@@ -84,6 +85,7 @@ final class GlobalShortcuts {
         }
         let index = Int(identifier.id) - 1
         let binding = Self.bindings[index % Self.bindings.count]
+        logger.info("Atalho recebido: \(identifier.id), modo \(binding.mode.rawValue, privacy: .public)")
         onCapture?(binding.mode, index < Self.bindings.count ? .image : .text)
         return noErr
     }

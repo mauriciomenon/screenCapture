@@ -21,8 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         if controller.preferences.directory == nil { controller.chooseDirectory() }
         shortcuts.register { [weak self] mode, action in
-            guard NSApp.modalWindow == nil else { return }
-            self?.start(mode, action: action)
+            Task { @MainActor [weak self] in
+                guard NSApp.modalWindow == nil else { return }
+                self?.start(mode, action: action)
+            }
         }
     }
 
