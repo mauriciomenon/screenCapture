@@ -117,4 +117,14 @@ Arquivos: README.md, RECOVERY_BACKLOG.md e CHANGELOG.md.
 - Revisao do snapshot `7aa303f`: tres modelos concluiram relatorios, Claude Opus 5.5, Gemini 3.8 Flash e Composer 2.5; nao houve aprovacao da correcao posterior dos atalhos por esses relatorios. CodeRabbit e Bito sao ferramentas de revisao via skills/binarios, fora da contagem de modelos. CodeRabbit falhou por WebSocket; Bito CLI 1.0.2 foi interrompido por escopo divergente, 25 arquivos contra 22 autorizados, sem parecer e sem modelo divulgado. Grok falhou por 402/creditos e Kimi 3 por limite de requisicoes; substituicoes e falhas nao foram contadas como aprovacao. Evidencias locais em `.build/evidence/external-audit-7aa303f/`.
 - Pendencias confirmadas na revisao: fluxo sem arquivo mostra alerta, exigindo medir Escape/Control; TextLayout compara eixos normalizados e pode separar paragrafos diferentemente conforme a proporcao da imagem. Demais limites de plataforma, monitores e temporizadores continuam no backlog.
 
+## Rodada 0.50, em 2026-10-13
+
+- Pedido explicito: usar Hermes, Pi, OMP e Devin tambem; adotar versoes como 0.50, 0.51 e 0.52, sem numero de compilacao visivel entre parenteses.
+- Impacto: Info.plist, opcao nativa do painel Sobre, documentos e pacote instalado. Captura, OCR, preferencias e atalhos mantidos.
+- Implementacao: versao publica 0.50 e opcao `.version` vazia no painel Sobre do AppKit. Numero interno de compilacao continua crescente, sem aparecer no painel.
+- Validacao local: 36 testes em oito suites, SwiftLint estrito, pacote universal, plist e assinatura aprovados. Sobre 0.50, icone e links conferidos na copia de Applications; evidencia `.build/evidence/release-0.50-about.png`.
+- Captura 0.50: permissao renovada pela interface do macOS, com confirmacao nativa. PNG de tela inteira `Captura-2026-10-13_10-04-18-FA6B89B4.png`, 4112x2658, 5145885 bytes e clipboard identico. Processo da copia instalada confirmado, amostra ociosa 0,0% CPU e RSS 102464 KB.
+- Revisao: Pi e OMP concluiram tres pareceres usando Gemini 3.8 Flash por OpenRouter/Antigravity e Composer 2.5 por Cursor; nenhum defeito concreto. A primeira rota Pi falhou por conexao e foi substituida. Hermes e Devin tiveram descoberta local, mas nao revisaram: isolamento temporario desloca autenticacao; regras/plugins de Devin tambem nao tiveram desativacao comprovada. Nao houve copia de credenciais, novo login ou envio de pacote por essas duas ferramentas. Metadados em `.build/evidence/external-audit-074a-version050/`.
+- Tag de distribuicao `v0.50`, com ZIP universal e SHA256 nos dois repositorios privados. As tags anteriores permanecem como historico.
+
 Proxima atividade: validar os atalhos fisicos de texto com Shift e concluir a matriz restante no pacote final.

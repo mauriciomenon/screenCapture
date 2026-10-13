@@ -26,7 +26,7 @@ final class CaptureController {
             let credits = try NSAttributedString(
                 url: url, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil
             )
-            NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+            NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .version: ""])
             NSApp.activate(ignoringOtherApps: true)
         } catch {
             report(error.localizedDescription)

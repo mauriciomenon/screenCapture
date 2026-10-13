@@ -1,5 +1,19 @@
 # Historico de alteracoes
 
+## 0.50 - 2026-10-13
+
+Tag `v0.50` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.50) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.50).
+
+- Numeracao publica em duas partes: 0.50, 0.51, 0.52 e assim por diante.
+- Sobre exibe 0.50 sem numero de compilacao entre parenteses, usando uma opcao do painel nativo do AppKit.
+- Pacote universal atualizado em Applications, preservando icone, links e idiomas.
+
+Validacao: 36 testes em oito suites, SwiftLint estrito, empacotamento arm64/x86_64, plist e assinatura aprovados. Sobre 0.50 conferido visualmente na copia instalada.
+
+Permissao de captura renovada pela interface do macOS. Tela inteira gerou PNG de 4112x2658, com 5145885 bytes e clipboard identico. Pi e OMP concluiram tres pareceres com Gemini 3.8 Flash e Composer 2.5, sem defeito concreto. Hermes e Devin ficaram parciais, sem envio do pacote, por indisponibilidade de autenticacao na configuracao isolada.
+
+As pendencias de OCR, temporizadores e plataformas permanecem em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md). As versoes abaixo registram o formato usado antes desta mudanca.
+
 ## 0.2.0 - 2026-10-13
 
 Build 4. Tag `v0.2.0` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.2.0) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.2.0).
