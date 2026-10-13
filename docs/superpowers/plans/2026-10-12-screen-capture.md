@@ -41,9 +41,9 @@ Tests/ScreenCaptureTests/CaptureServiceTests.swift.
 Interfaces: CaptureMode (region, window, display), CaptureFormat (png, jpg),
 CaptureService.capture(mode:display:delay:to:) async throws; cancel() no ator principal.
 
-- [ ] Testar falhas de processo, cancelamento e exclusao mutua antes de completar o fluxo.
-- [ ] Executar swift test e verificar falha pelo comportamento ausente.
-- [ ] Implementar captura usando argumentos diretos e espera assincrona.
+- [x] Testar falhas de processo, cancelamento e exclusao mutua antes de completar o fluxo.
+- [x] Executar swift test e verificar falha pelo comportamento ausente.
+- [x] Implementar captura usando argumentos diretos e espera assincrona.
 - [ ] Empacotar .app com LSUIElement, testar 3 modos, atrasos, Escape e Control.
 - [ ] Compilar/testar; registrar evidencia; commit atomico quando utilizavel.
 
@@ -55,9 +55,9 @@ TextRecognition.swift, ImageOutput.swift, testes correspondentes.
 Interfaces: TextRecognition.recognize(in: URL) async throws -> String;
 ImageOutput.save(source: URL, directory: URL, format: CaptureFormat) async throws -> URL.
 
-- [ ] Testar persistencia de preferencias, pasta ausente, PNG/JPG, colisao e OCR sintetico.
-- [ ] Executar os testes antes da implementacao e observar falhas reais.
-- [ ] Implementar preferencias, escolha inicial, menu e saidas; nao bloquear a interface.
+- [x] Testar persistencia de preferencias, pasta ausente, PNG/JPG, colisao e OCR sintetico.
+- [x] Executar os testes antes da implementacao e observar falhas reais.
+- [x] Implementar preferencias, escolha inicial, menu e saidas; nao bloquear a interface.
 - [ ] Executar swift test e a matriz visual imagem/texto por modo e atraso.
 - [ ] Medir CPU/RAM ocioso e em operacao; commit atomico quando utilizavel.
 
@@ -65,10 +65,10 @@ ImageOutput.save(source: URL, directory: URL, format: CaptureFormat) async throw
 
 Arquivos: README.md e RECOVERY_BACKLOG.md quando houver pendencias.
 
-- [ ] swift build/test, SwiftLint, ShellCheck, plutil, verificacao de assinatura e compilacao x86_64.
-- [ ] Verificar segredos com gitleaks, trufflehog e detect-secrets; semgrep no escopo suportado.
-- [ ] Registrar ferramentas de Python/C++/QML/PowerShell como nao aplicaveis se nao houver esses arquivos.
-- [ ] Revisao independente do codigo e correcoes focadas com testes de regressao.
+- [x] swift build/test, SwiftLint, ShellCheck, plutil, verificacao de assinatura e compilacao x86_64.
+- [x] Verificar segredos com gitleaks, trufflehog e detect-secrets; semgrep no escopo suportado.
+- [x] Registrar ferramentas de Python/C++/QML/PowerShell como nao aplicaveis se nao houver esses arquivos.
+- [x] Revisao independente do codigo e correcoes focadas com testes de regressao.
 - [ ] Criar repositorios privados, confirmar visibilidade, enviar commits e comparar SHA dos remotos.
 - [ ] Relatorio com o que foi entregue, evidencias, limites e proxima atividade.
 
@@ -76,3 +76,11 @@ Arquivos: README.md e RECOVERY_BACKLOG.md quando houver pendencias.
 
 - 2026-10-12: workspace vazio confirmado; main iniciada apos aprovacao explicita. Swift 6.4 e Xcode 27 locais.
 - Decisao: executar na pasta e main aprovadas, sem worktree; plano e registro neste arquivo para manter o projeto pequeno.
+- Implementados os tres modos para imagem/texto, preferencias persistidas, saida PNG/JPG, clipboard e OCR local.
+- 18 testes Swift Testing passaram; incluem imagens sinteticas, OCR, clipboard sem texto, falha de processo e cancelamento. Teste de cancelamento cobre cancelamento do servico e da Task.
+- Binario universal arm64/x86_64 confirmado com lipo; vtool confirma macOS minimo 14.0. Assinatura local e plist verificados.
+- SwiftLint estrito e ShellCheck sem ocorrencias. Semgrep: 58 regras Swift, oito arquivos, nenhuma ocorrencia. Gitleaks, TruffleHog e detect-secrets sem segredos detectados. Ferramentas exclusivas de Python, C++, QML e PowerShell nao se aplicam a este projeto Swift/Bash.
+- Revisao independente: 16 arquivos, 909 linhas, tres observacoes menores. Corrigidos status vazio no cancelamento e preservacao de bundle antigo no empacotamento. A hipotese de cancelamento antes de registrar Process nao se confirmou: registro e manipulador sao serializados no MainActor; o manipulador verifica a identidade do processo.
+- Escolha de pasta observada visualmente com Downloads sugerida; app compilado exibido no Finder. A automacao nao consegue inspecionar a barra de menus sem janela. Usuario informou permissao de tela liberada; matriz de captura real ainda pendente.
+- Amostra ociosa do app: CPU 0,0%, RSS 97248 KB. Consumo durante captura e multiplos monitores nao medido.
+- Estado desta entrega: implementacao inicial e validacao automatizada entregues; homologacao visual completa parcial. Pendencias em RECOVERY_BACKLOG.md.
