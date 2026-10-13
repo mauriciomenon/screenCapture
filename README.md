@@ -11,7 +11,7 @@ App somente na barra de menus do macOS para capturar imagens, reconhecer texto l
 - Texto em paragrafos e listas, com espacos limpos e linhas de ate 100 caracteres.
 - Texto salvo em TXT e copiado por padrao. O PNG original fica preservado na mesma pasta, com o mesmo nome base, inclusive quando o OCR e cancelado ou nao encontra texto.
 - Seis acoes diretas no menu; temporizador, idiomas, pasta, formato e saidas ficam em Ajustes.
-- Sobre o ScreenCapture abre o painel nativo do macOS, com versao e autoria de Mauricio Menon.
+- Sobre o ScreenCapture abre o painel nativo do macOS, com icone, versao, autoria de Mauricio Menon e links clicaveis para os repositorios privados no GitHub e GitLab.
 
 Usa SwiftUI, AppKit, Foundation, CoreGraphics, ImageIO, Vision e o comando nativo `/usr/sbin/screencapture`. Nao possui dependencias externas.
 

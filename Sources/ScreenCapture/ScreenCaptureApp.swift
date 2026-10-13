@@ -74,9 +74,7 @@ private struct CaptureMenu: View {
         Menu("Ajustes") { settings }.disabled(controller.isBusy)
         Divider()
         Button("Sobre o ScreenCapture") {
-            NSApp.orderFrontStandardAboutPanel(options: [
-                .credits: NSAttributedString(string: "Autor: Mauricio Menon")
-            ])
+            NSApp.orderFrontStandardAboutPanel(nil)
             NSApp.activate(ignoringOtherApps: true)
         }
         Button("Sair") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
