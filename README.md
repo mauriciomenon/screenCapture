@@ -30,10 +30,15 @@ Requer macOS 14 ou mais recente e Swift 6.4 para compilacao, disponivel no Xcode
 
 ```sh
 bash Scripts/package_app.sh release arm64 x86_64
-open build/ScreenCapture.app
 ```
 
-Para instalar, encerre o app e arraste `build/ScreenCapture.app` para `/Applications` pelo Finder. Depois abra `/Applications/ScreenCapture.app` e autorize essa copia para captura de tela.
+O empacotador prepara e valida o pacote em um diretorio temporario e depois substitui `build/ScreenCapture.app`. Nao acumula copias expandidas de backup; os ZIPs das releases ficam preservados.
+
+Para instalar, encerre o app e arraste `build/ScreenCapture.app` para `/Applications` pelo Finder, substituindo a copia anterior. Execute e autorize somente `/Applications/ScreenCapture.app`. Preserve versoes anteriores como ZIP, sem renomear o app instalado para criar backups.
+
+```sh
+open /Applications/ScreenCapture.app
+```
 
 O pacote inclui Apple Silicon e Intel. Autorize o pacote atual em Ajustes do Sistema > Privacidade e Seguranca > Gravacao de Tela. A interface permanece na barra de menus.
 

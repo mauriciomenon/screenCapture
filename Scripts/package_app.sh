@@ -17,10 +17,10 @@ for architecture in "${architectures[@]}"; do
     binaries+=("$binary_dir/ScreenCapture")
 done
 
-app_dir="$project_dir/build/ScreenCapture.app"
-if [[ -d "$app_dir" ]]; then
-    mv "$app_dir" "$app_dir.$(date +%Y%m%d%H%M%S)-$$.backup"
-fi
+mkdir -p "$project_dir/build"
+package_dir=$(mktemp -d "$project_dir/build/.package.XXXXXX")
+trap 'rm -rf "$package_dir"' EXIT
+app_dir="$package_dir/ScreenCapture.app"
 mkdir -p "$app_dir/Contents/MacOS" "$app_dir/Contents/Resources"
 cp Resources/Info.plist "$app_dir/Contents/Info.plist"
 cp Resources/AppIcon.icns Resources/Credits.rtf "$app_dir/Contents/Resources/"
@@ -34,4 +34,7 @@ chmod +x "$app_dir/Contents/MacOS/ScreenCapture"
 codesign --force --sign "${SIGNING_IDENTITY:--}" "$app_dir"
 codesign --verify --strict "$app_dir"
 plutil -lint "$app_dir/Contents/Info.plist"
-printf '%s\n' "$app_dir"
+output_dir="$project_dir/build/ScreenCapture.app"
+rm -rf "$output_dir"
+mv "$app_dir" "$output_dir"
+printf '%s\n' "$output_dir"
