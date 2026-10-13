@@ -6,6 +6,6 @@
 - [ ] Validar escolha de monitor e captura com varios monitores, incluindo escalas e disposicoes diferentes.
 - [ ] Executar o app em Mac Intel; a compilacao x86_64 isoladamente nao valida o comportamento em execucao.
 - [ ] Executar o app no macOS 14, versao minima declarada.
-- [ ] Migrar o empacotamento do motor nativo do SwiftPM antes de sua remocao; Swift 6.4 ainda o suporta, mas emite aviso de descontinuacao.
+- [x] Migrar o empacotamento para SwiftBuild padrao do Swift 6.4; compilacao isolada arm64/x86_64 e macOS minimo 14.0 confirmados.
 
 Assinatura Developer ID e notarizacao para distribuicao ficam fora da entrega local.

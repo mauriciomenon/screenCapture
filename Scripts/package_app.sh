@@ -11,7 +11,7 @@ fi
 
 binaries=()
 for architecture in "${architectures[@]}"; do
-    build_options=(--build-system native --scratch-path ".build/package-$architecture" --triple "$architecture-apple-macosx14.0" -c "$configuration")
+    build_options=(--scratch-path ".build/package-$architecture" --triple "$architecture-apple-macosx14.0" -c "$configuration")
     swift build "${build_options[@]}"
     binary_dir=$(swift build "${build_options[@]}" --show-bin-path)
     binaries+=("$binary_dir/ScreenCapture")
