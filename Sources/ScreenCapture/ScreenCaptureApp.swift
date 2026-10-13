@@ -5,9 +5,11 @@ struct ScreenCaptureApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        MenuBarExtra("ScreenCapture", systemImage: delegate.controller.isBusy ? "hourglass" : "camera.viewfinder") {
+        MenuBarExtra("ScreenCapture", systemImage: delegate.controller.isVideoCapture ? "record.circle"
+                     : delegate.controller.isBusy ? "hourglass" : "camera.viewfinder") {
             CaptureMenu(controller: delegate.controller, preferences: delegate.controller.preferences,
-                        shortcuts: delegate.shortcuts, start: delegate.start)
+                        shortcuts: delegate.shortcuts, start: delegate.start,
+                        editShortcuts: delegate.editShortcuts, startVideo: delegate.startVideo)
         }
         .menuBarExtraStyle(.menu)
     }
@@ -20,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if controller.preferences.directory == nil { controller.chooseDirectory() }
-        shortcuts.register { [weak self] mode, action in
+        shortcuts.register(controller.preferences.shortcuts) { [weak self] mode, action in
             Task { @MainActor [weak self] in
                 guard NSApp.modalWindow == nil else { return }
                 self?.start(mode, action: action)
@@ -32,8 +34,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcuts.unregister()
     }
 
+    func editShortcuts() {
+        Task { @MainActor in
+            guard !controller.isBusy, NSApp.modalWindow == nil else { return }
+            ShortcutSettings(preferences: controller.preferences, shortcuts: shortcuts).show()
+        }
+    }
+
     func start(_ mode: CaptureMode, action: CaptureAction) {
-        var display = 1
+        if action == .video, controller.isVideoCapture {
+            controller.stopVideo()
+            return
+        }
+        guard let display = selectedDisplay(for: mode) else { return }
+        controller.start(mode, action: action, display: display)
+    }
+
+    func startVideo(_ mode: CaptureMode) {
+        start(mode, action: .video)
+    }
+
+    private func selectedDisplay(for mode: CaptureMode) -> Int? {
         if mode == .display, let identifier = controller.preferences.displayID {
             guard let index = NSScreen.screens.firstIndex(where: { $0.captureDisplayID == identifier }) else {
                 let alert = NSAlert()
@@ -41,11 +62,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 alert.informativeText = controller.preferences.appLanguage.text("error.monitorDisconnected")
                 NSApp.activate(ignoringOtherApps: true)
                 alert.runModal()
-                return
+                return nil
             }
-            display = index + 1
+            return index + 1
         }
-        controller.start(mode, action: action, display: display)
+        return 1
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -63,6 +84,8 @@ private struct CaptureMenu: View {
     @Bindable var preferences: Preferences
     let shortcuts: GlobalShortcuts
     let start: (CaptureMode, CaptureAction) -> Void
+    let editShortcuts: () -> Void
+    let startVideo: (CaptureMode) -> Void
     private var language: AppLanguage { preferences.appLanguage }
 
     var body: some View {
@@ -72,7 +95,25 @@ private struct CaptureMenu: View {
         Section(language.text("menu.image")) { captureOptions(action: .image) }.disabled(controller.isBusy)
         Divider()
         Section(language.text("menu.text")) { captureOptions(action: .text) }.disabled(controller.isBusy)
-        if controller.isBusy { Button(language.text("menu.cancel")) { controller.cancel() } }
+        Divider()
+        if controller.isVideoCapture {
+            Button(language.text("menu.stopVideo")) { controller.stopVideo() }
+        } else {
+            Menu(language.text("menu.video")) {
+                ForEach(preferences.shortcuts.filter { $0.action == .video }) { binding in
+                    Button(binding.mode == .window && !supportsWindowVideo
+                           ? language.text("video.windowRequirement") : binding.mode.title(in: language)) {
+                        startVideo(binding.mode)
+                    }
+                    .keyboardShortcut(binding.keyboardShortcut)
+                    .disabled(binding.mode == .window && !supportsWindowVideo)
+                }
+            }
+            .disabled(controller.isBusy)
+        }
+        if controller.isBusy && !controller.isVideoCapture {
+            Button(language.text("menu.cancel")) { controller.cancel() }
+        }
         Divider()
         Menu(language.text("menu.settings")) { settings }.disabled(controller.isBusy)
         Divider()
@@ -80,16 +121,22 @@ private struct CaptureMenu: View {
         Button(language.text("menu.quit")) { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
     }
 
+    private var supportsWindowVideo: Bool {
+        if #available(macOS 26, *) { return true }
+        return false
+    }
+
     private func captureOptions(action: CaptureAction) -> some View {
-        ForEach(GlobalShortcuts.bindings) { binding in
+        ForEach(preferences.shortcuts.filter { $0.action == action }) { binding in
             Button(binding.mode.title(in: language)) { start(binding.mode, action) }
-                .keyboardShortcut(KeyEquivalent(binding.key), modifiers: action == .text
-                                  ? [.control, .option, .command, .shift] : [.control, .option, .command])
+                .keyboardShortcut(binding.keyboardShortcut)
         }
     }
 
     @ViewBuilder
     private var settings: some View {
+        Button(language.text("settings.shortcuts"), action: editShortcuts)
+        Divider()
         Menu(language.text("settings.appLanguage")) {
             Picker(language.text("settings.appLanguage"), selection: Binding(
                 get: { preferences.appLanguage }, set: { controller.setAppLanguage($0) }

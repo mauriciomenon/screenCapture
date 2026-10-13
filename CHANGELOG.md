@@ -1,5 +1,20 @@
 # Historico de alteracoes
 
+## 0.51 - 2026-10-13
+
+- Ajustes > Atalhos permite personalizar nove acoes de imagem, texto e video. Os padroes anteriores foram preservados, com Salvar, Cancelar e Restaurar padroes.
+- Video inicia sem combinacoes atribuidas e aceita atalhos no mesmo painel; repetir um deles para e salva a gravacao. As seis escolhas existentes sao preservadas na migracao.
+- Combinacoes duplicadas ou ocupadas sao recusadas; uma falha de registro preserva os atalhos anteriores. As escolhas permanecem apos reiniciar.
+- Gravar video reune Area da tela, Janela e Tela inteira em um unico submenu. A captura usa ferramentas nativas, salva MOV sem audio na pasta escolhida e oferece Parar e salvar video no mesmo lugar do menu.
+- O temporizador tambem vale para video e espera antes de abrir o seletor ou iniciar a tela inteira. Parar ou sair aguarda a finalizacao do arquivo.
+- Janela em video requer macOS 26 ou mais recente. Interface traduzida nos tres idiomas e versao publica 0.51.
+
+Validacao automatizada: 59 testes em 11 suites, incluindo conflitos reais de registro Carbon, persistencia, cancelamento e finalizacao de MOV. Os tres modos de video produziram arquivos reproduziveis no macOS 27, no destino solicitado e sem audio.
+
+Pacote universal instalado em Applications, assinatura e verificadores locais aprovados. A permissao foi renovada pela interface do macOS; a copia final gravou tela inteira e finalizou o MOV pelo menu, com 30,24 s e 4096x2648. Editor de nove linhas, persistencia de personalizacao e restauracao dos padroes conferidos.
+
+Pendencias de validacao fisica, sistemas anteriores e multiplos monitores em [RECOVERY_BACKLOG.md](RECOVERY_BACKLOG.md).
+
 ## 0.50 - 2026-10-13
 
 Tag `v0.50` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.50) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.50).

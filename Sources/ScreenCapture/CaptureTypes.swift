@@ -23,9 +23,10 @@ enum CaptureFormat: String, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
 }
 
-enum CaptureAction: Sendable {
+enum CaptureAction: String, CaseIterable, Sendable {
     case image
     case text
+    case video
 }
 
 enum CaptureError: LocalizedError {

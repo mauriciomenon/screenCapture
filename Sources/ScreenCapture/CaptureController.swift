@@ -7,8 +7,10 @@ import OSLog
 final class CaptureController {
     let preferences = Preferences()
     private(set) var isBusy = false
+    private(set) var isVideoCapture = false
     private(set) var status = AppLanguage.current.text("status.ready")
     @ObservationIgnored private let service = CaptureService()
+    @ObservationIgnored private let videoRecorder = VideoRecorder()
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let logger = Logger(subsystem: "com.mauriciomenon.ScreenCapture", category: "app")
     private var language: AppLanguage { preferences.appLanguage }
@@ -56,6 +58,7 @@ final class CaptureController {
     }
 
     func start(_ mode: CaptureMode, action: CaptureAction, display: Int = 1) {
+        if action == .video { return startVideo(mode, display: display) }
         guard !isBusy else { return }
         guard action == .image || preferences.copyText || preferences.saveText else {
             report(language.text("error.enableTextOutput"))
@@ -72,10 +75,7 @@ final class CaptureController {
             report(language.text("error.enableImageOutput"))
             return
         }
-        guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
-            report(CaptureError.permission.localizedDescription, privacySettings: true)
-            return
-        }
+        guard requestCaptureAccess() else { return }
         isBusy = true
         task = Task {
             defer {
@@ -84,6 +84,54 @@ final class CaptureController {
             }
             await performCapture(mode, action: action, display: display)
         }
+    }
+
+    func startVideo(_ mode: CaptureMode, display: Int = 1) {
+        guard !isBusy else { return }
+        if #unavailable(macOS 26), mode == .window {
+            report(language.text("video.windowRequirement"))
+            return
+        }
+        if preferences.directory == nil { chooseDirectory() }
+        guard let directory = preferences.directory else { return }
+        guard requestCaptureAccess() else { return }
+        isBusy = true
+        isVideoCapture = true
+        let date = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)
+            .time(includingFractionalSeconds: false).timeSeparator(.omitted))
+        let output = directory.appendingPathComponent("Video-\(date)-\(UUID().uuidString.prefix(8)).mov")
+        let delay = preferences.delay
+        status = delay == 0 ? language.text("status.videoActive") : language.text("status.videoDelayed", delay)
+        task = Task {
+            defer {
+                isBusy = false
+                isVideoCapture = false
+                task = nil
+            }
+            do {
+                let saved = try await videoRecorder.record(mode: mode, display: display, delay: delay, to: output)
+                status = language.text(saved == nil ? "status.cancelled" : "status.videoSaved")
+            } catch is CancellationError {
+                status = language.text("status.cancelled")
+            } catch {
+                report(error.localizedDescription)
+            }
+        }
+    }
+
+    func stopVideo() {
+        guard isVideoCapture else { return }
+        status = language.text("status.videoFinishing")
+        if !videoRecorder.isRunning { task?.cancel() }
+        videoRecorder.stop()
+    }
+
+    private func requestCaptureAccess() -> Bool {
+        guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
+            report(CaptureError.permission.localizedDescription, privacySettings: true)
+            return false
+        }
+        return true
     }
 
     private func performCapture(_ mode: CaptureMode, action: CaptureAction, display: Int) async {
@@ -181,6 +229,10 @@ final class CaptureController {
     }
 
     func cancel() {
+        if isVideoCapture {
+            stopVideo()
+            return
+        }
         task?.cancel()
         service.cancel()
         status = language.text("status.cancelling")

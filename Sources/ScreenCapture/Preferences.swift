@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OSLog
 
 @MainActor
 @Observable
@@ -24,6 +25,7 @@ final class Preferences {
     }
     var displayID: UInt32?
     var directory: URL? { didSet { defaults.set(directory, forKey: "directory") } }
+    private(set) var shortcuts = CaptureShortcut.defaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -41,6 +43,27 @@ final class Preferences {
         let selectedLanguages = OCRLanguage.allCases.filter { storedLanguages.contains($0.rawValue) }
         languages = selectedLanguages.isEmpty ? OCRLanguage.allCases : selectedLanguages
         directory = defaults.url(forKey: "directory")
+        if let data = defaults.data(forKey: "shortcuts") {
+            do {
+                var saved = try JSONDecoder().decode([CaptureShortcut].self, from: data)
+                let legacyDefaults = CaptureShortcut.defaults.filter { $0.action != .video }
+                if saved.map(\.id) == legacyDefaults.map(\.id) {
+                    saved += CaptureShortcut.defaults.filter { $0.action == .video }
+                }
+                try CaptureShortcut.validate(saved)
+                shortcuts = saved
+            } catch {
+                Logger(subsystem: "com.mauriciomenon.ScreenCapture", category: "preferences")
+                    .error("Atalhos salvos invalidos; usando padroes: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    func setShortcuts(_ shortcuts: [CaptureShortcut]) throws {
+        try CaptureShortcut.validate(shortcuts)
+        let data = try JSONEncoder().encode(shortcuts)
+        defaults.set(data, forKey: "shortcuts")
+        self.shortcuts = shortcuts
     }
 
     func setLanguage(_ language: OCRLanguage, selected: Bool) {

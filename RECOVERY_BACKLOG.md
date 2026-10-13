@@ -1,6 +1,6 @@
 # Validacoes pendentes
 
-Estado de 2026-10-13: versao 0.50, instalada em `/Applications/ScreenCapture.app`. Tag `v0.50` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.50) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.50). Os testes anteriores de captura foram preservados e estao identificados abaixo.
+Estado de 2026-10-13: versao 0.51, instalada em `/Applications/ScreenCapture.app`. Tag `v0.51` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.51) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.51). Os testes anteriores de captura foram preservados e estao identificados abaixo.
 
 - [x] Validar captura real de tela inteira e janela, com clipboard de imagem.
 - [x] Validar OCR real de tela inteira: TXT de 2997 bytes, clipboard identico, linhas de ate 100 caracteres, sem tres quebras consecutivas e PNG original preservado.
@@ -13,10 +13,18 @@ Estado de 2026-10-13: versao 0.50, instalada em `/Applications/ScreenCapture.app
 - [x] Validar os tres atalhos fisicos de imagem na copia de Applications: tela inteira 4112x2658, janela 4106x2340 e area 2000x2566, com callbacks e PNGs correspondentes. Clipboard PNG identico ao ultimo arquivo de area, com 951982 bytes.
 - [x] Conferir Sobre 0.50 sem sufixo de compilacao, icone e links dos repositorios. O painel continua nativo.
 - [x] Renovar a permissao da copia 0.50 pela interface do macOS e repetir tela inteira: `Captura-2026-10-13_10-04-18-FA6B89B4.png`, 4112x2658, 5145885 bytes, clipboard identico.
+- [x] Implementar editor nativo de atalhos com persistencia, cancelamento, restauracao e validacao de conflitos.
+- [x] Validar gravacao nativa de area, janela e tela inteira no macOS 27, com destino explicito e MOV reproduzivel sem audio.
+- [x] Verificar cancelamento antes da selecao, cancelamento do temporizador e finalizacao por interrupcao, sem descartar o MOV.
+- [x] Conferir o editor de nove acoes, persistencia de atalho personalizado de texto e restauracao dos padroes pela interface.
+- [x] Renovar a permissao da copia final 0.51 pela interface do macOS e gravar/parar pelo menu: MOV de 30,24 s, 4096x2648 e 69167740 bytes em Downloads, sem audio.
+- [ ] Validar fisicamente os atalhos personalizados de imagem, texto e video com outro app ativo, incluindo repetir video para parar.
+- [ ] Conferir captura de janela em movimento e video longo; exercitar os tres modos com varios monitores.
+- [ ] Homologar video de area/tela inteira em macOS 14/15 e janela no macOS 26.
 - [ ] Concluir as combinacoes OCR ainda nao exercitadas na matriz dos tres modos.
 - [ ] Validar atrasos de 3/10 segundos e temporizadores nos modos interativos, incluindo a ordem entre selecao e captura.
 - [ ] Medir Escape e Control no seletor nativo. O fluxo sem arquivo gera alerta; confirmar cada gesto, clipboard e arquivos antes de ajustar o tratamento.
-- [ ] Validar os tres atalhos fisicos de texto com Shift, menu fechado e outro aplicativo ativo; exercitar tambem a mensagem de conflito com uma combinacao ocupada.
+- [ ] Validar os tres atalhos fisicos de texto com Shift, menu fechado e outro aplicativo ativo; O teste Carbon automatizado ja verifica conflito com uma combinacao ocupada, restaura os registros anteriores e libera registros parciais.
 - [ ] Corrigir a comparacao entre eixos normalizados em TextLayout: a separacao de paragrafos muda com a proporcao da imagem, conforme reproducao confirmada na revisao. Acrescentar regressao para proporcoes diferentes.
 - [ ] Validar escolha de monitor e captura com varios monitores, incluindo escalas e disposicoes diferentes.
 - [ ] Executar o app em Mac Intel; a compilacao x86_64 isoladamente nao valida o comportamento em execucao.
@@ -25,7 +33,7 @@ Estado de 2026-10-13: versao 0.50, instalada em `/Applications/ScreenCapture.app
 
 Rodada 0.50: 36 testes em oito suites, pacote universal arm64/x86_64, SwiftLint estrito, plist e assinatura aprovados. A rodada de idiomas tambem incluiu ShellCheck. Historico anterior: 31 testes em sete suites, assinatura local e verificadores de segredos aprovados; Semgrep analisou 19 arquivos sem achados, com analise sintatica parcial de quatro testes por `#expect`.
 
-Verificacao atual: Semgrep, 58 regras em 13 Sources, zero achados e zero erros. Gitleaks, dois novos commits, zero segredos.
+Rodada 0.51: 59 testes em 11 suites aprovados, incluindo migracao dos seis atalhos existentes e despacho de video apos combinacoes vazias. Semgrep analisou os 16 Sources sem achados ou erros e Gitleaks nao encontrou segredos nos Sources.
 
 No diagnostico de atalhos, a entrada segura estava desativada, nao havia conflitos com atalhos simbolicos do macOS e seis registros haviam passado antes do ajuste exclusivo. O commit `1013937` passou a usar `GetEventDispatcherTarget` no manipulador e no registro, com `kEventHotKeyExclusive` e logs 6/6. O callback agenda uma Task no MainActor antes de abrir o modal, sem capturar EventRef. O usuario confirmou a captura de tela inteira por atalho fisico. Os registros de execucao confirmaram id3/tela as 09:35:09, id2/janela as 09:35:28 e id1/area as 09:35:33; surgiram os PNGs `09-35-09-18F662BD` (3790041 bytes), `09-35-30-1EDAFF7D` (4157326 bytes) e `09-35-37-3FC90D7E` (951982 bytes), todos com prefixo `Captura-2026-10-13_` em Downloads.
 
@@ -33,4 +41,4 @@ Historico de permissao: a autorizacao do pacote anterior foi renovada pela inter
 
 Assinatura Developer ID e notarizacao para distribuicao ficam fora da entrega local.
 
-Proxima atividade: validar os atalhos fisicos de texto com Shift e a matriz restante no pacote final.
+Proxima atividade: concluir a validacao fisica de atalhos personalizados e a matriz de sistemas e monitores.
