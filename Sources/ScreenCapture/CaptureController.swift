@@ -36,8 +36,16 @@ final class CaptureController {
 
     func start(_ mode: CaptureMode, action: CaptureAction, display: Int = 1) {
         guard !isBusy else { return }
-        if action == .image, preferences.saveImages, preferences.directory == nil {
+        guard action == .image || preferences.copyText || preferences.saveText else {
+            report("Ative copiar texto ou salvar texto nos ajustes.")
+            return
+        }
+        if preferences.directory == nil, action == .text || preferences.saveImages {
             chooseDirectory()
+        }
+        if action == .text, preferences.directory == nil {
+            report("Escolha uma pasta para preservar a captura original e o texto.")
+            return
         }
         guard action == .text || preferences.copyImages || preferences.saveImages else {
             report("Ative copiar imagem ou salvar automaticamente.")
@@ -79,11 +87,7 @@ final class CaptureController {
             try await service.capture(mode: mode, display: display, delay: delay, to: source)
             try Task.checkCancellation()
             if action == .text {
-                status = "Reconhecendo texto..."
-                let text = try await TextRecognition.recognize(in: source)
-                try Task.checkCancellation()
-                status = try ClipboardOutput.copyText(text)
-                    ? "Texto copiado." : "Nenhum texto encontrado. Area de transferencia preservada."
+                if let directory = preferences.directory { try await recognizeText(source, directory: directory) }
             } else {
                 await deliverImage(source, copy: preferences.copyImages, save: preferences.saveImages,
                                    directory: preferences.directory, format: preferences.format)
@@ -95,14 +99,45 @@ final class CaptureController {
         }
     }
 
+    private func recognizeText(_ source: URL, directory: URL) async throws {
+        let original = try await ImageOutput.save(source: source, directory: directory, format: .png)
+        status = "Reconhecendo texto..."
+        let text = try await TextRecognition.recognize(in: original, languages: preferences.languages)
+        try Task.checkCancellation()
+        guard !text.isEmpty else {
+            status = "Sem texto. Captura preservada."
+            return
+        }
+        var completed: [String] = []
+        var failures: [String] = []
+        if preferences.saveText {
+            do {
+                _ = try await TextOutput.save(text, alongside: original)
+                completed.append("Texto salvo.")
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch { failures.append(error.localizedDescription) }
+        }
+        try Task.checkCancellation()
+        if preferences.copyText {
+            do {
+                if try ClipboardOutput.copyText(text) { completed.append("Texto copiado.") }
+            } catch { failures.append("Falha ao copiar: \(error.localizedDescription)") }
+        }
+        status = completed.isEmpty ? "Captura preservada." : completed.joined(separator: " ")
+        if !failures.isEmpty {
+            report((completed + ["Captura original preservada."] + failures).joined(separator: "\n"))
+        }
+    }
+
     private func deliverImage(_ source: URL, copy: Bool, save: Bool,
                               directory: URL?, format: CaptureFormat) async {
         var completed: [String] = []
         var failures: [String] = []
         if save, let directory {
             do {
-                let destination = try await ImageOutput.save(source: source, directory: directory, format: format)
-                completed.append("Imagem salva em \(destination.lastPathComponent).")
+                _ = try await ImageOutput.save(source: source, directory: directory, format: format)
+                completed.append("Imagem salva.")
             } catch is CancellationError {
                 completed.append("Captura cancelada.")
             } catch { failures.append("Falha ao salvar: \(error.localizedDescription)") }

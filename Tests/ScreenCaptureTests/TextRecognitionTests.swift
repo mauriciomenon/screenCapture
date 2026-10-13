@@ -7,11 +7,43 @@ import UniformTypeIdentifiers
 @testable import ScreenCapture
 
 struct TextRecognitionTests {
-    @Test
-    func recognizesLocalText() async throws {
+    @Test(arguments: [
+        [OCRLanguage.portuguese], [.spanish], [.english],
+        [.portuguese, .spanish], [.portuguese, .english], [.spanish, .english], OCRLanguage.allCases
+    ])
+    func recognizesSelectedLanguages(languages: [OCRLanguage]) async throws {
         try await withTextImage("Texto local 123") { source in
-            let text = try await TextRecognition.recognize(in: source)
+            let text = try await TextRecognition.recognize(in: source, languages: languages)
             #expect(text.contains("Texto local 123"))
+        }
+    }
+
+    @Test
+    func preservesAccents() async throws {
+        let expected = "A\u{00E7}\u{00E3}o e informa\u{00E7}\u{00E3}o"
+        try await withTextImage(expected) { source in
+            let text = try await TextRecognition.recognize(in: source, languages: [.portuguese])
+            #expect(text == expected)
+        }
+    }
+
+    @Test
+    func rejectsEmptyLanguageSelection() async throws {
+        try await withTextImage("Texto local 123") { source in
+            await #expect(throws: TextRecognition.RecognitionError.self) {
+                try await TextRecognition.recognize(in: source, languages: [])
+            }
+        }
+    }
+
+    @Test
+    func cancelledRecognitionThrowsCancellation() async throws {
+        try await withTextImage("Texto local 123") { source in
+            let task = Task { try await TextRecognition.recognize(in: source) }
+            task.cancel()
+            await #expect(throws: CancellationError.self) {
+                try await task.value
+            }
         }
     }
 
