@@ -46,6 +46,7 @@ final class StatusBarController: NSObject {
         let type = event?.type
         let clickCount = type == .leftMouseDown || type == .leftMouseUp ? event?.clickCount ?? 0 : 0
         clicks.handle(type: type, clickCount: clickCount,
+                      timestamp: event?.timestamp,
                       control: event?.modifierFlags.contains(.control) ?? false)
     }
 

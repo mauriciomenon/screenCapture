@@ -1,12 +1,14 @@
 # Validacoes pendentes
 
-Estado de 2026-10-13: versao 0.53 instalada em `/Applications`. Tag `v0.53` e downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.53) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.53). Os testes anteriores de captura foram preservados e estao identificados abaixo.
+Estado de 2026-10-14: versao 0.53 com correcao local do duplo clique instalada em `/Applications`. A tag `v0.53` e seus downloads no [GitHub](https://github.com/mauriciomenon/screenCapture/releases/tag/v0.53) e [GitLab](https://gitlab.com/mauricio.menon/screenCapture/-/releases/v0.53) preservam o pacote publicado anteriormente. Os testes anteriores de captura foram preservados e estao identificados abaixo.
 
 - [x] Validar por testes as sete escolhas do clique, persistencia, seis acoes e fallback para Desativado.
 - [x] Validar por testes que duplo clique, botao direito, Control-clique e ativacao sem mouse abrem menu sem capturar; cancelar ao encerrar ou ao mudar de preferencia e revalidar estado ocupado.
 - [x] Confirmar no macOS 27 que o NSStatusBarButton com menu nil e as quatro mascaras de eventos encaminha o clique direito ao target. Teste isolado com eventos locais ao processo, sem capturas ou entrada global; nao substitui o teste fisico no app.
-- [ ] Conferir no pacote 0.53 o menu desativado por padrao, escolha persistente e abertura por duplo clique/direito sem capturas acidentais.
-- [ ] Executar captura por clique simples na copia 0.53 instalada, com permissao de tela ativa.
+- [x] Conferir o menu com a acao desativada e a persistencia da escolha apos reiniciar a copia instalada.
+- [x] Reproduzir na interface dois cliques que chegam com contagem 1 e corrigir a deteccao pelo intervalo do macOS. Na copia corrigida, duplo clique abriu o menu sem captura; clique esquerdo seguido de direito cancelou a acao pendente. Ensaios com eventos de mouse do sistema no macOS 27.0.1.
+- [x] Executar captura por clique simples na copia 0.53 anterior a correcao: PNG 4112x2658 e bytes identicos na area de transferencia.
+- [x] Validar a captura por clique simples na copia corrigida apos renovar somente sua entrada de Gravacao de Tela: um PNG 4112x2658, 4994622 bytes, com clipboard identico. Duplo clique posterior abriu o menu sem gerar outro arquivo. Preferencias de teste restauradas, com acao desativada.
 - [ ] Homologar o caminho anterior em macOS 14.0 a 14.3 e a integracao nativa em macOS 14.4; verificar navegacao por teclado e VoiceOver nessas versoes.
 
 - [x] Validar captura real de tela inteira e janela, com clipboard de imagem.
@@ -55,6 +57,8 @@ Rodada 0.52: 61 testes em 12 suites aprovados. A personalizacao do icone acresce
 
 Rodada 0.53: 74 testes em 13 suites aprovados. Pacote universal arm64/x86_64, SwiftLint estrito, ShellCheck, plutil e assinatura local aprovados. Semgrep analisou 20 Sources com 58 regras sem achados, com analise parcial de `#unavailable` em CaptureController. O menu nativo foi conferido visualmente no macOS 27; a automacao de acessibilidade nao permite simular clique direito ou duplo no item da barra. Esse limite nao substitui a validacao fisica dos gestos.
 
+Correcao do duplo clique em 2026-10-14: 79 testes em 13 suites aprovados. A regressao falhou antes da correcao e passou depois, incluindo contagem 1 nos dois cliques, primeira soltura ausente, segunda soltura tardia, limites do intervalo e limpeza do estado ao cancelar. SwiftLint estrito em Sources/Tests, Semgrep com 105 regras nos dois arquivos de produto alterados, Gitleaks no diff, pacote universal, plist e assinatura passaram. Duplo clique e cancelamento por clique direito foram conferidos na copia instalada e o menu foi observado visualmente. Nenhuma tag ou arquivo de release foi substituido.
+
 Auditoria posterior da 0.51: reproduzidos o bloqueio de Cancelar por conflito de atalho, a perda da escolha de monitor ao reabrir e a variacao de paragrafos com a proporcao da imagem. O ensaio de texto usou os mesmos limites em pixels em imagens de 500x1000 e 2000x1000; apenas a proporcao alterou as quebras. Nenhuma correcao desses pontos foi incorporada ao pacote publicado. A auditoria nao alterou preferencias reais nem a copia instalada.
 
 No diagnostico de atalhos, a entrada segura estava desativada, nao havia conflitos com atalhos simbolicos do macOS e seis registros haviam passado antes do ajuste exclusivo. O commit `1013937` passou a usar `GetEventDispatcherTarget` no manipulador e no registro, com `kEventHotKeyExclusive` e logs 6/6. O callback agenda uma Task no MainActor antes de abrir o modal, sem capturar EventRef. O usuario confirmou a captura de tela inteira por atalho fisico. Os registros de execucao confirmaram id3/tela as 09:35:09, id2/janela as 09:35:28 e id1/area as 09:35:33; surgiram os PNGs `09-35-09-18F662BD` (3790041 bytes), `09-35-30-1EDAFF7D` (4157326 bytes) e `09-35-37-3FC90D7E` (951982 bytes), todos com prefixo `Captura-2026-10-13_` em Downloads.
@@ -63,4 +67,4 @@ Historico de permissao: a autorizacao do pacote anterior foi renovada pela inter
 
 Assinatura Developer ID e notarizacao para distribuicao ficam fora da entrega local.
 
-Proxima atividade: corrigir o fechamento do editor e as unidades usadas na formatacao de texto em slices separados, com regressao focada; depois concluir a validacao fisica de atalhos personalizados e a matriz de sistemas e monitores. A persistencia do monitor requer decisao explicita por alterar um comportamento antigo testado.
+Proxima atividade: corrigir o fechamento do editor e as unidades usadas na formatacao de texto em slices separados, com planos aprovados e regressao focada; concluir a validacao fisica de atalhos personalizados e a matriz de sistemas e monitores. A persistencia do monitor requer decisao explicita por alterar um comportamento antigo testado.
